@@ -18,6 +18,7 @@
 		<PackageReference Include="tlitookilakin.StarModGen" Version="*" Condition="'$(Configuration)'=='Release'">
 			<ExcludeAssets>runtime</ExcludeAssets>
 		</PackageReference>
+		<Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" private="false" />
 	</ItemGroup>
 
 	<ItemGroup>

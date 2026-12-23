@@ -1,9 +1,50 @@
 ﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	
 	<ItemGroup>
+		<!-- Build Properties -->
 		<CompilerVisibleProperty Include="UniqueId"/>
 		<CompilerVisibleProperty Include="EnableHarmony"/>
+		<CompilerVisibleProperty Include="StarModGen_Namespace" />
 		<CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="GameAssetMerge"/>
 		<CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="GameAssetLoad"/>
 		<CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="GameAssetPriority"/>
+		
+		<!-- need to grab SMAPI's newtonsoft for asset interpolation nonsense -->
+		<Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" private="false" />
 	</ItemGroup>
+
+	<PropertyGroup>
+		<!-- default file ignores -->
+		<IgnoreModFilePatterns>$(IgnoreModFilePatterns),\.fx$</IgnoreModFilePatterns>
+	</PropertyGroup>
+
+	<!-- Shader stuff -->
+	<PropertyGroup>
+		<!-- Should be a compile error on windows, but want to be able to compile without mgfxc on unix -->
+		<_ShaderErrorMode>WarnAndContinue</_ShaderErrorMode>
+		<_ShaderErrorMode Condition="'$(DesignTimeBuild)' != 'true' And '$(OS)' == 'Windows_NT'">ErrorAndStop</_ShaderErrorMode>
+	</PropertyGroup>
+	
+	<ItemGroup>
+		<Shaders Include="assets/**/*.fx" />
+		<UpToDateCheckInput Include="@(Shaders)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(Configuration)' != 'Debug'" >
+		<EmbeddedResource Include="assets/**/*.mgfx" />
+		<IgnoreModFilePatterms>$(IgnoreModFilePatterns),\.mgfx$</IgnoreModFilePatterms>
+	</ItemGroup>
+
+	<Target Name="CompileShaders" BeforeTargets="CoreCompile" Condition="'@(Shaders)' != ''" Inputs="@(Shaders)" Outputs="@(Shaders->'%(RootDir)%(Directory)%(Filename).mgfx')">
+		<Exec 
+			Command="mgfxc &quot;%(Shaders.FullPath)&quot; &quot;%(Shaders.RootDir)%(Shaders.Directory)%(Shaders.Filename).mgfx&quot; /Profile:OpenGL"
+			ConsoleToMsBuild="true"
+			ContinueOnError="$(_ShaderErrorMode)"
+		/>
+	</Target>
+
+	<Target Name="CleanShaders" AfterTargets="Clean">
+		<Delete Files="@(Shaders->'%(RootDir)%(Directory)%(Filename).mgfx')" />
+	</Target>
+	
 </Project>

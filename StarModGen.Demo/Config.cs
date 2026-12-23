@@ -14,7 +14,7 @@ namespace StarModGen.Demo
 
 		[ConfigRange(Min = 0)]
 		[ConfigValue(0, "Pricing")]
-		public int ThingPrice { get; set; }
+		public int ThingPrice { get; set; } = 0;
 
 		[ConfigValue(1f)]
 		[ConfigRange(Min = 1f, Step = .1f, Max = 5f)]
@@ -24,7 +24,7 @@ namespace StarModGen.Demo
 		public Styles ThingStyle { get; set; }
 
 		[ConfigValue(SButton.F21)]
-		public KeybindList FunnyButton { get; set; }
+		public Keybind FunnyButton { get; set; }
 
 		[ConfigValue("Ctrl+R")]
 		public KeybindList OtherButton { get; set; }
