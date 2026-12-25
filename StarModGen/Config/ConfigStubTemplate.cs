@@ -29,11 +29,12 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Namespace));
             this.Write(";\r\n\r\npartial class ");
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(@"
-{
-	public void Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest)
+            this.Write("\r\n{\r\n\tpublic ");
+            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
+            this.Write(@" Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest)
 	{
 		RegisterImpl(Helper, Manifest);
+		return this;
 	}
 
 	partial void RegisterImpl(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest);

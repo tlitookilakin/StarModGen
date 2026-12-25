@@ -8,7 +8,6 @@ using global::StardewModdingAPI;
 <# foreach (var import in Imports) { #>
 using <#= import #>;
 <# } #>using <#= Root #>StarModGen;
-using static <#= Type.Namespace #>.<#= Type.Name #>;
 
 namespace <#= Type.Namespace #>;
 
@@ -19,71 +18,75 @@ partial class <#= Type.Name #>
 		if (!Helper.ModRegistry.IsLoaded("spacechase0.GenericModConfigMenu"))
 			return;
 
-		var gmcm = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu")!;
-		var i18n = Helper.Translation;
-		var handler = new Handler(this, Helper, () => Reset(), () => Applied());
+		if (global::StardewModdingAPI.Context.IsGameLaunched)
+			DoRegister();
+		else
+			Helper.Events.GameLoop.GameLaunched += (s, e) => DoRegister();
 
-		gmcm.Register(Manifest, handler.Reset, handler.Apply, false);
-		Registering(gmcm);
+		void DoRegister()
+		{
+			var gmcm = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu")!;
+			var i18n = Helper.Translation;
 
-		<# foreach (var page in Pages) {
-		if (page.Key is null) { #>gmcm.AddPage(Manifest, "");
-		<# } else { #>gmcm.AddPage(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"));
-		<# }
-		foreach (var option in page) {
-		switch (option.ValueType) {
-			case ConfigValueType.String: case ConfigValueType.Enum: #>gmcm.AddTextOption(<# break; 
-			case ConfigValueType.Bool: #>gmcm.AddBoolOption(<# break; 
-			case ConfigValueType.Int: case ConfigValueType.Float: #>gmcm.AddNumberOption(<# break; 
-			case ConfigValueType.Keybind: #>gmcm.AddKeybind(<# break; 
-			case ConfigValueType.KeybindList: #>gmcm.AddKeybindList(<# break; 
-		} 
-		if (option.ValueType is ConfigValueType.Enum) { #>Manifest, 
-			() => <#= option.Property.Name #>.ToString(), 
-			v => <#= option.Property.Name #> = Enum.TryParse<<#= option.Property.TypeArg #>>(v, true, out var p) ? p : <#= option.Property.Name #>,
-			() => i18n.Get("config.<#= option.Property.Name #>.name"), 
-			() => i18n.Get("config.<#= option.Property.Name #>.desc"),
-			Enum.GetNames<<#= option.Property.TypeArg #>>(), 
-			s => i18n.Get($"config.<#= option.EnumTypeName #>.{s}"),
-		<# } else { #>Manifest, 
-			() => <#= option.Property.Name #>, 
-			v => <#= option.Property.Name #> = v,
-			() => i18n.Get("config.<#= option.Property.Name #>.name"), 
-			() => i18n.Get("config.<#= option.Property.Name #>.desc"),
-		<# } 
-		if (option.ValueType is ConfigValueType.Int) {
-		#>	min: (int?)<#= option.Min #>, max: (int?)<#= option.Max #>, interval: (int?)<#= option.Step #>,
-		<# } else if (option.ValueType is ConfigValueType.Float) {
-		#>	min: (float?)<#= option.Min #>, max: (float?)<#= option.Max #>, interval: (float?)<#= option.Step #>,
-		<# } #>	fieldId: "<#= option.Property.Name #>"
-		);
-		<# }} #>
+			gmcm.Register(Manifest, DoReset, DoApply, false);
+			Registering(gmcm);
 
-		gmcm.AddPage(Manifest, "");
-		<# foreach (var page in Pages) 
-		{ if (page.Key != null) 
-		{ 
-		#>gmcm.AddPageLink(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"), () => i18n.Get("config.page" + <#= page.Key #> + ".desc"));
-		<# }} #>
+			<# foreach (var page in Pages) {
+			if (page.Key is null) { #>gmcm.AddPage(Manifest, "");
+			<# } else { #>gmcm.AddPage(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"));
+			<# }
+			foreach (var option in page) {
+			switch (option.ValueType) {
+				case ConfigValueType.String: case ConfigValueType.Enum: #>gmcm.AddTextOption(<# break; 
+				case ConfigValueType.Bool: #>gmcm.AddBoolOption(<# break; 
+				case ConfigValueType.Int: case ConfigValueType.Float: #>gmcm.AddNumberOption(<# break; 
+				case ConfigValueType.Keybind: #>gmcm.AddKeybind(<# break; 
+				case ConfigValueType.KeybindList: #>gmcm.AddKeybindList(<# break; 
+			} 
+			if (option.ValueType is ConfigValueType.Enum) { #>Manifest, 
+				() => <#= option.Property.Name #>.ToString(), 
+				v => <#= option.Property.Name #> = Enum.TryParse<<#= option.Property.TypeArg #>>(v, true, out var p) ? p : <#= option.Property.Name #>,
+				() => i18n.Get("config.<#= option.Property.Name #>.name"), 
+				() => i18n.Get("config.<#= option.Property.Name #>.desc"),
+				Enum.GetNames<<#= option.Property.TypeArg #>>(), 
+				s => i18n.Get($"config.<#= option.EnumTypeName #>.{s}"),
+			<# } else { #>Manifest, 
+				() => <#= option.Property.Name #>, 
+				v => <#= option.Property.Name #> = v,
+				() => i18n.Get("config.<#= option.Property.Name #>.name"), 
+				() => i18n.Get("config.<#= option.Property.Name #>.desc"),
+			<# } 
+			if (option.ValueType is ConfigValueType.Int) {
+			#>	min: (int?)(<#= option.Min #>), max: (int?)(<#= option.Max #>), interval: (int?)(<#= option.Step #>),
+			<# } else if (option.ValueType is ConfigValueType.Float) {
+			#>	min: (float?)(<#= option.Min #>), max: (float?)(<#= option.Max #>), interval: (float?)(<#= option.Step #>),
+			<# } #>	fieldId: "<#= option.Property.Name #>"
+			);
+			<# }} #>
 
-		Registered(gmcm);
-	}
-}
+			gmcm.AddPage(Manifest, "");
+			<# foreach (var page in Pages) 
+			{ if (page.Key != null) 
+			{ 
+			#>gmcm.AddPageLink(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"), () => i18n.Get("config.page" + <#= page.Key #> + ".desc"));
+			<# }} #>
 
-file class Handler(<#= Type.Name #> cfg, global::StardewModdingAPI.IModHelper helper, global::System.Action reset, global::System.Action apply)
-{
-	public void Reset()
-	{
-		<# foreach (var p in Pages) { foreach (var option in p) 
-		{ #>cfg.<#= option.Property.Name #> = <#= option.Value #>;
-		<# }} #>
+			Registered(gmcm);
+		}
 
-		reset();
-	}
+		void DoApply()
+		{
+			Helper.WriteConfig<<#= Type.Name #>>(this);
+			Applied();
+		}
 
-	public void Apply()
-	{
-		helper.WriteConfig<<#= Type.Name #>>(cfg);
-		apply();
+		void DoReset()
+		{
+			<# foreach (var p in Pages) { foreach (var option in p) 
+			{ #><#= option.Property.Name #> = <#= option.Value #>;
+			<# }} #>
+
+			Reset();
+		}
 	}
 }

@@ -10,5 +10,10 @@ internal static partial class EventBus
 {
 	///<summary>Attaches all handlers to their events. Should be called in Entry.</summary>
 	///<param name="Helper">Your mod's ModHelper</param>
-	public static partial void Register(global::StardewModdingAPI.IModHelper Helper);
+	public static void Register(global::StardewModdingAPI.IModHelper Helper)
+	{
+		RegisterImpl(Helper);
+	}
+
+	static partial void RegisterImpl(global::StardewModdingAPI.IModHelper Helper);
 }

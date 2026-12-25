@@ -9,9 +9,10 @@ namespace <#= Type.Namespace #>;
 
 partial class <#= Type.Name #>
 {
-	public void Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest)
+	public <#= Type.Name #> Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest)
 	{
 		RegisterImpl(Helper, Manifest);
+		return this;
 	}
 
 	partial void RegisterImpl(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest);

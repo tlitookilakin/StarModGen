@@ -32,11 +32,7 @@ namespace StarModGen.Config
  } 
             this.Write("using ");
             this.Write(this.ToStringHelper.ToStringWithCulture(Root));
-            this.Write("StarModGen;\r\nusing static ");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Namespace));
-            this.Write(".");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(";\r\n\r\nnamespace ");
+            this.Write("StarModGen;\r\n\r\nnamespace ");
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Namespace));
             this.Write(";\r\n\r\npartial class ");
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
@@ -47,122 +43,124 @@ namespace StarModGen.Config
 		if (!Helper.ModRegistry.IsLoaded(""spacechase0.GenericModConfigMenu""))
 			return;
 
-		var gmcm = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>(""spacechase0.GenericModConfigMenu"")!;
-		var i18n = Helper.Translation;
-		var handler = new Handler(this, Helper, () => Reset(), () => Applied());
+		if (global::StardewModdingAPI.Context.IsGameLaunched)
+			DoRegister();
+		else
+			Helper.Events.GameLoop.GameLaunched += (s, e) => DoRegister();
 
-		gmcm.Register(Manifest, handler.Reset, handler.Apply, false);
-		Registering(gmcm);
+		void DoRegister()
+		{
+			var gmcm = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>(""spacechase0.GenericModConfigMenu"")!;
+			var i18n = Helper.Translation;
 
-		");
+			gmcm.Register(Manifest, DoReset, DoApply, false);
+			Registering(gmcm);
+
+			");
  foreach (var page in Pages) {
-		if (page.Key is null) { 
-            this.Write("gmcm.AddPage(Manifest, \"\");\r\n\t\t");
+			if (page.Key is null) { 
+            this.Write("gmcm.AddPage(Manifest, \"\");\r\n\t\t\t");
  } else { 
             this.Write("gmcm.AddPage(Manifest, ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(", () => i18n.Get(\"config.page.\" + ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
-            this.Write(" + \".name\"));\r\n\t\t");
+            this.Write(" + \".name\"));\r\n\t\t\t");
  }
-		foreach (var option in page) {
-		switch (option.ValueType) {
-			case ConfigValueType.String: case ConfigValueType.Enum: 
+			foreach (var option in page) {
+			switch (option.ValueType) {
+				case ConfigValueType.String: case ConfigValueType.Enum: 
             this.Write("gmcm.AddTextOption(");
  break; 
-			case ConfigValueType.Bool: 
+				case ConfigValueType.Bool: 
             this.Write("gmcm.AddBoolOption(");
  break; 
-			case ConfigValueType.Int: case ConfigValueType.Float: 
+				case ConfigValueType.Int: case ConfigValueType.Float: 
             this.Write("gmcm.AddNumberOption(");
  break; 
-			case ConfigValueType.Keybind: 
+				case ConfigValueType.Keybind: 
             this.Write("gmcm.AddKeybind(");
  break; 
-			case ConfigValueType.KeybindList: 
+				case ConfigValueType.KeybindList: 
             this.Write("gmcm.AddKeybindList(");
  break; 
-		} 
-		if (option.ValueType is ConfigValueType.Enum) { 
-            this.Write("Manifest, \r\n\t\t\t() => ");
+			} 
+			if (option.ValueType is ConfigValueType.Enum) { 
+            this.Write("Manifest, \r\n\t\t\t\t() => ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(".ToString(), \r\n\t\t\tv => ");
+            this.Write(".ToString(), \r\n\t\t\t\tv => ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
             this.Write(" = Enum.TryParse<");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.TypeArg));
             this.Write(">(v, true, out var p) ? p : ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(",\r\n\t\t\t() => i18n.Get(\"config.");
+            this.Write(",\r\n\t\t\t\t() => i18n.Get(\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(".name\"), \r\n\t\t\t() => i18n.Get(\"config.");
+            this.Write(".name\"), \r\n\t\t\t\t() => i18n.Get(\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(".desc\"),\r\n\t\t\tEnum.GetNames<");
+            this.Write(".desc\"),\r\n\t\t\t\tEnum.GetNames<");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.TypeArg));
-            this.Write(">(), \r\n\t\t\ts => i18n.Get($\"config.");
+            this.Write(">(), \r\n\t\t\t\ts => i18n.Get($\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.EnumTypeName));
-            this.Write(".{s}\"),\r\n\t\t");
+            this.Write(".{s}\"),\r\n\t\t\t");
  } else { 
-            this.Write("Manifest, \r\n\t\t\t() => ");
+            this.Write("Manifest, \r\n\t\t\t\t() => ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(", \r\n\t\t\tv => ");
+            this.Write(", \r\n\t\t\t\tv => ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(" = v,\r\n\t\t\t() => i18n.Get(\"config.");
+            this.Write(" = v,\r\n\t\t\t\t() => i18n.Get(\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(".name\"), \r\n\t\t\t() => i18n.Get(\"config.");
+            this.Write(".name\"), \r\n\t\t\t\t() => i18n.Get(\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(".desc\"),\r\n\t\t");
+            this.Write(".desc\"),\r\n\t\t\t");
  } 
-		if (option.ValueType is ConfigValueType.Int) {
-		
-            this.Write("\tmin: (int?)");
+			if (option.ValueType is ConfigValueType.Int) {
+			
+            this.Write("\tmin: (int?)(");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Min));
-            this.Write(", max: (int?)");
+            this.Write("), max: (int?)(");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Max));
-            this.Write(", interval: (int?)");
+            this.Write("), interval: (int?)(");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Step));
-            this.Write(",\r\n\t\t");
+            this.Write("),\r\n\t\t\t");
  } else if (option.ValueType is ConfigValueType.Float) {
-		
-            this.Write("\tmin: (float?)");
+			
+            this.Write("\tmin: (float?)(");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Min));
-            this.Write(", max: (float?)");
+            this.Write("), max: (float?)(");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Max));
-            this.Write(", interval: (float?)");
+            this.Write("), interval: (float?)(");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Step));
-            this.Write(",\r\n\t\t");
+            this.Write("),\r\n\t\t\t");
  } 
             this.Write("\tfieldId: \"");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write("\"\r\n\t\t);\r\n\t\t");
+            this.Write("\"\r\n\t\t\t);\r\n\t\t\t");
  }} 
-            this.Write("\r\n\t\tgmcm.AddPage(Manifest, \"\");\r\n\t\t");
+            this.Write("\r\n\t\t\tgmcm.AddPage(Manifest, \"\");\r\n\t\t\t");
  foreach (var page in Pages) 
-		{ if (page.Key != null) 
-		{ 
-		
+			{ if (page.Key != null) 
+			{ 
+			
             this.Write("gmcm.AddPageLink(Manifest, ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(", () => i18n.Get(\"config.page.\" + ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(" + \".name\"), () => i18n.Get(\"config.page\" + ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
-            this.Write(" + \".desc\"));\r\n\t\t");
+            this.Write(" + \".desc\"));\r\n\t\t\t");
  }} 
-            this.Write("\r\n\t\tRegistered(gmcm);\r\n\t}\r\n}\r\n\r\nfile class Handler(");
+            this.Write("\r\n\t\t\tRegistered(gmcm);\r\n\t\t}\r\n\r\n\t\tvoid DoApply()\r\n\t\t{\r\n\t\t\tHelper.WriteConfig<");
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(" cfg, global::StardewModdingAPI.IModHelper helper, global::System.Action reset, g" +
-                    "lobal::System.Action apply)\r\n{\r\n\tpublic void Reset()\r\n\t{\r\n\t\t");
+            this.Write(">(this);\r\n\t\t\tApplied();\r\n\t\t}\r\n\r\n\t\tvoid DoReset()\r\n\t\t{\r\n\t\t\t");
  foreach (var p in Pages) { foreach (var option in p) 
-		{ 
-            this.Write("cfg.");
+			{ 
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
             this.Write(" = ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Value));
-            this.Write(";\r\n\t\t");
+            this.Write(";\r\n\t\t\t");
  }} 
-            this.Write("\r\n\t\treset();\r\n\t}\r\n\r\n\tpublic void Apply()\r\n\t{\r\n\t\thelper.WriteConfig<");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(">(cfg);\r\n\t\tapply();\r\n\t}\r\n}");
+            this.Write("\r\n\t\t\tReset();\r\n\t\t}\r\n\t}\r\n}");
             return this.GenerationEnvironment.ToString();
         }
     }
