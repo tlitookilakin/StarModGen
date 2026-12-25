@@ -32,8 +32,11 @@
 
 	<ItemGroup Condition="'$(Configuration)' != 'Debug'" >
 		<EmbeddedResource Include="assets/**/*.mgfx" />
-		<IgnoreModFilePatterms>$(IgnoreModFilePatterns),\.mgfx$</IgnoreModFilePatterms>
 	</ItemGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' != 'Debug'" >
+		<IgnoreModFilePatterns>$(IgnoreModFilePatterns),\.mgfx$</IgnoreModFilePatterns>
+	</PropertyGroup>
 
 	<Target Name="CompileShaders" BeforeTargets="CoreCompile" Condition="'@(Shaders)' != ''" Inputs="@(Shaders)" Outputs="@(Shaders->'%(RootDir)%(Directory)%(Filename).mgfx')">
 		<Exec 

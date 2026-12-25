@@ -4,10 +4,11 @@ using System.Linq;
 
 namespace StarModGen.Assets;
 
-public partial class PropertyTemplate(TypeData type, IEnumerable<AssetProperty> properties)
+public partial class PropertyTemplate(TypeData type, IEnumerable<AssetProperty> properties, string rootname)
 {
 	public TypeData Type => type;
 	public IEnumerable<AssetProperty> Properties => properties;
+	public string Root => rootname;
 }
 
 public partial class AssetHelperTemplate(string rootname)
@@ -49,11 +50,14 @@ public class AssetData(
 	public List<string> Edits => edits;
 
 	public string GetLoaderString()
-		=> Loader != null ? $"Loader.FromMethod({Loader})" : $"Loader.FromFile({File}, GetNameOf({Path}))";
+		=> Loader != null ? $"new Loader.FromMethod({Loader})" : 
+		File != null ? $"new Loader.FromFile({File}, GetNameOf({Path}))"
+		: "null";
 
 	public string GetEditString()
 	{
-		var calls = includes.Select(i => $"CreateInclude({i}, {Path})").Concat(edits);
-		return string.Join(" + ", calls);
+		var calls = includes.Select(i => $"CreateInclude(\"{i}\", {Path})").Concat(edits);
+		var s = string.Join(" + ", calls);
+		return s is "" ? "null" : s;
 	}
 }

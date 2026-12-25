@@ -10,10 +10,10 @@ public partial class ConfigStubTemplate(TypeData type, string rootname)
 	public string Root => rootname;
 }
 
-public partial class ConfigTemplate(TypeData type, string rootname, IEnumerable<IGrouping<string, ConfigProperty>> pages, IEnumerable<string> imports)
+public partial class ConfigTemplate(TypeData type, string rootname, IEnumerable<IGrouping<string?, ConfigProperty>> pages, IEnumerable<string> imports)
 {
 	public TypeData Type => type;
-	public IEnumerable<IGrouping<string, ConfigProperty>> Pages => pages;
+	public IEnumerable<IGrouping<string?, ConfigProperty>> Pages => pages;
 	public IEnumerable<string> Imports => imports;
 	public string Root => rootname;
 }

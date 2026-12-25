@@ -6,7 +6,7 @@ namespace StarModGen.Demo
 {
 	internal class TestThing
 	{
-		private static IMonitor monitor;
+		private static IMonitor monitor = null!;
 
 		[ModEvent]
 		public static void Init(object? s, InitEventArgs ev)

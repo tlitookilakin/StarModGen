@@ -30,7 +30,21 @@ public class Generator : IIncrementalGenerator
 		ctx.RegisterSourceOutput(configs.Combine(root), (ctx, v) => 
 		{
 			var (cfg, root) = v;
-			ctx.AddSource($"{cfg.HintName}.cfg.stub", new ConfigStubTemplate(cfg, root).TransformText());
+			ctx.AddSource($"stub.{cfg.HintName}", new ConfigStubTemplate(cfg, root).TransformText());
+		});
+
+		ctx.RegisterSourceOutput(root, (ctx, root) => 
+		{
+			ctx.AddSource("IGMCM", new GmcmTemplate(root).TransformText());
+		});
+
+		ctx.RegisterImplementationSourceOutput(configsWithProps.Combine(root), (ctx, v) =>
+		{
+			var (props, root) = v;
+			var pgroup = props!.Values.GroupBy(p => p.Page);
+			IEnumerable<string> imports = props.Values.Select(p => p.EnumNamespace).Where(n => n != null && n != props.Key.Namespace)!;
+
+			ctx.AddSource(props.Key.HintName, new ConfigTemplate(props.Key, root, pgroup, imports).TransformText());
 		});
 	}
 
@@ -53,9 +67,9 @@ public class Generator : IIncrementalGenerator
 				continue;
 
 			string? page = null;
-			string? min = null;
-			string? max = null;
-			string? step = null;
+			string? min = "null";
+			string? max = "null";
+			string? step = "null";
 
 			string? enumspace = 
 				vtype is ConfigValueType.Enum && p.Type.ContainingNamespace is { IsGlobalNamespace: false} ns 
@@ -65,16 +79,16 @@ public class Generator : IIncrementalGenerator
 
 			foreach (var attr in p.GetAttributes())
 			{
-				if (attr.AttributeClass?.ContainingNamespace is not { Name: "Lib", ContainingNamespace: { Name: "StarModGen", IsGlobalNamespace: true } })
+				if (attr.AttributeClass?.ContainingNamespace is not { Name: "Lib", ContainingNamespace: { Name: "StarModGen", ContainingNamespace.IsGlobalNamespace: true } })
 					continue;
 
 				switch (attr.AttributeClass.Name)
 				{
-					case "ConfigPage":
+					case "ConfigPageAttribute":
 						page = attr.ConstructorArguments[0].ToCSharpString();
 						break;
 
-					case "ConfigRange":
+					case "ConfigRangeAttribute":
 						foreach(var arg in attr.NamedArguments)
 						{
 							switch (arg.Key)
@@ -104,7 +118,7 @@ public class Generator : IIncrementalGenerator
 			{ SpecialType: SpecialType.System_Int32 } => ConfigValueType.Int,
 			{ TypeKind: TypeKind.Enum } => ConfigValueType.Enum,
 			{ Name: "KeybindList" } when IsSmapiType(type) => ConfigValueType.KeybindList,
-			{ Name: "Keybind" } when IsSmapiType(type) => ConfigValueType.Keybind,
+			{ Name: "SButton", ContainingNamespace: { Name: "StardewModdingAPI", ContainingNamespace.IsGlobalNamespace: true } } => ConfigValueType.Keybind,
 			_ => ConfigValueType.None
 		};
 

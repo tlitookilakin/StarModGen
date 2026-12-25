@@ -33,11 +33,15 @@ namespace StarModGen.Assets
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
             this.Write("\r\n{\r\n\t");
  foreach (var prop in Properties) { 
-            this.Write("\t");
-            this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.FieldModifiers()));
-            this.Write(" StarModGen.AssetHelper.IAssetValue<");
+            this.Write("\tprivate ");
+ if (prop.Prop.IsStatic) {
+            this.Write("static ");
+ } 
+            this.Write("global::");
+            this.Write(this.ToStringHelper.ToStringWithCulture(Root));
+            this.Write("StarModGen.AssetHelper.IAssetValue<");
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.TypeArg));
-            this.Write(">? _");
+            this.Write(">? __");
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.Name));
             this.Write(";\r\n\t");
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.Modifiers));
@@ -45,11 +49,15 @@ namespace StarModGen.Assets
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.TypeArg));
             this.Write(" ");
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.Name));
-            this.Write("\r\n\t\t=> (_");
+            this.Write("\r\n\t\t=> (__");
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.Name));
-            this.Write(" ??= StarModGen.AssetHelper.GetAsset(\"");
+            this.Write(" ??= global::");
+            this.Write(this.ToStringHelper.ToStringWithCulture(Root));
+            this.Write("StarModGen.AssetHelper.GetAsset<");
+            this.Write(this.ToStringHelper.ToStringWithCulture(prop.Prop.TypeArg));
+            this.Write(">(");
             this.Write(this.ToStringHelper.ToStringWithCulture(prop.Path));
-            this.Write("\")).Value;\r\n\t");
+            this.Write(")).Value;\r\n\t");
  } 
             this.Write("}");
             return this.GenerationEnvironment.ToString();

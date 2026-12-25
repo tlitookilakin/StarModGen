@@ -10,8 +10,8 @@ namespace <#= Type.Namespace #>;
 partial class <#= Type.Name #>
 {
 	<# foreach (var prop in Properties) { #>
-	<#= prop.Prop.FieldModifiers() #> StarModGen.AssetHelper.IAssetValue<<#= prop.Prop.TypeArg #>>? _<#= prop.Prop.Name #>;
+	private <# if (prop.Prop.IsStatic) {#>static <# } #>global::<#= Root #>StarModGen.AssetHelper.IAssetValue<<#= prop.Prop.TypeArg #>>? __<#= prop.Prop.Name #>;
 	<#= prop.Prop.Modifiers #> <#= prop.Prop.TypeArg #> <#= prop.Prop.Name #>
-		=> (_<#= prop.Prop.Name #> ??= StarModGen.AssetHelper.GetAsset("<#= prop.Path #>")).Value;
+		=> (__<#= prop.Prop.Name #> ??= global::<#= Root #>StarModGen.AssetHelper.GetAsset<<#= prop.Prop.TypeArg #>>(<#= prop.Path #>)).Value;
 	<# } #>
 }

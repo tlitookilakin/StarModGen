@@ -6,7 +6,8 @@ public record PropertyData(
 	string Modifiers,
 	string Type,
 	string TypeArg,
-	string Name
+	string Name,
+	bool IsStatic
 );
 
 public record TypeData(

@@ -31,7 +31,12 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
             this.Write(@"
 {
-	public partial void Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest);
+	public void Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest)
+	{
+		RegisterImpl(Helper, Manifest);
+	}
+
+	partial void RegisterImpl(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest);
 
 	partial void Applied();
 

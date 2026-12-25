@@ -43,7 +43,7 @@ namespace StarModGen.Events
 
 				IEnumerable<string> hookups = handles
 				.Select(
-					h => TryMapEvent(h.type, hookLookup, root) is string hook ? $"{hook} += {h.handler};" : null
+					h => TryMapEvent(h.type, hookLookup) is string hook ? $"{hook} += {h.handler};" : null
 				)
 				.Where(static h => h is not null)!;
 
@@ -80,7 +80,7 @@ namespace StarModGen.Events
 			return new(argParam.Type.ToDisplayString(Utilities.TypeArgFormat), method.AsCall());
 		}
 
-		private static string? TryMapEvent(string type, Dictionary<string, string> lookup, string root)
+		private static string? TryMapEvent(string type, Dictionary<string, string> lookup)
 		{
 			return type switch
 			{

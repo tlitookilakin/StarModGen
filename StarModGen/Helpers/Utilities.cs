@@ -36,7 +36,8 @@ internal static class Utilities
 				.AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier)),
 			p.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated)
 				.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-			Name: p.Name
+			p.Name,
+			p.IsStatic
 		);
 	}
 
@@ -82,11 +83,6 @@ internal static class Utilities
 					new EquatableArray<V>([.. orderItems(g)])
 				))
 				.ToImmutableArray());
-	}
-
-	public static string FieldModifiers(this PropertyData p)
-	{
-		return p.Modifiers.Replace("partial", "").Replace("public", "private").Replace("internal", "private");
 	}
 
 	public static IncrementalValueProvider<string> SelectRootNamespace(this IncrementalGeneratorInitializationContext ctx)

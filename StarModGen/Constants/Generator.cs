@@ -4,6 +4,7 @@ using System;
 
 namespace StarModGen.Constants;
 
+[Generator]
 public class Generator : IIncrementalGenerator
 {
 	public void Initialize(IncrementalGeneratorInitializationContext ctx)
@@ -12,7 +13,7 @@ public class Generator : IIncrementalGenerator
 			static (cfg, cancel) => new ProjectFlags(
 				cfg.GlobalOptions.TryGetValue("build_property.UniqueId", out var v) ? v : "",
 				cfg.GlobalOptions.TryGetValue("build_property.EnableHarmony", out v) && v.Equals("true", StringComparison.OrdinalIgnoreCase),
-				cfg.GlobalOptions.TryGetValue("build_property.ProjectDir", out v) ? v : ""
+				cfg.GlobalOptions.TryGetValue("build_property.ProjectDir", out v) ? v.Replace("\\", "\\\\") : ""
 			)
 		);
 

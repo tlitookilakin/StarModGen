@@ -4,29 +4,24 @@ using StarModGen.Lib;
 
 namespace StarModGen.Demo
 {
-	[Config(false)]
+	[Config]
 	public partial class Config
 	{
 		public enum Styles { Checkered, Striped, Plain, Spotted }
 
-		[ConfigValue("Name")]
-		public string ThingName { get; set; }
+		public string ThingName { get; set; } = "Name";
 
 		[ConfigRange(Min = 0)]
-		[ConfigValue(0, "Pricing")]
+		[ConfigPage("Pricing")]
 		public int ThingPrice { get; set; } = 0;
 
-		[ConfigValue(1f)]
 		[ConfigRange(Min = 1f, Step = .1f, Max = 5f)]
-		public partial float StackMultiplier { get; set; }
+		public float StackMultiplier { get; set; } = 1f;
 
-		[ConfigValue(Styles.Checkered)]
-		public Styles ThingStyle { get; set; }
+		public Styles ThingStyle { get; set; } = Styles.Checkered;
 
-		[ConfigValue(SButton.F21)]
-		public Keybind FunnyButton { get; set; }
+		public Keybind FunnyButton { get; set; } = new(SButton.F12);
 
-		[ConfigValue("Ctrl+R")]
-		public KeybindList OtherButton { get; set; }
+		public KeybindList OtherButton { get; set; } = KeybindList.Parse("Ctrl+R");
 	}
 }

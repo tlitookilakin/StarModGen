@@ -51,14 +51,15 @@ public class Generator : IIncrementalGenerator
 			.Select(FromLocalFile)
 			.Where(static f => f != null)!;
 
+		var root = ctx.SelectRootNamespace();
+
 		var allAssets =
 			assetEdits.Collect()
 			.Combine(assetLoads.Collect())
 			.Combine(files.Collect())
 			.Combine(rawProps.Collect())
-			.Combine(ctx.AnalyzerConfigOptionsProvider);
+			.Combine(root);
 
-		var root = ctx.SelectRootNamespace();
 
 		ctx.RegisterSourceOutput(root, static (ctx, root) => 
 		{
@@ -66,18 +67,16 @@ public class Generator : IIncrementalGenerator
 			ctx.AddSource("HotReload.Static", new HotReloadTemplate(root).TransformText());
 		});
 
-		ctx.RegisterSourceOutput(props, static (ctx, pg) =>
+		ctx.RegisterSourceOutput(props.Combine(root), static (ctx, v) =>
 		{
+			var (pg, root) = v;
 			var type = pg.Values[0].Prop.ContainingType;
-			ctx.AddSource(type.HintName, new PropertyTemplate(type, pg.Values).TransformText());
+			ctx.AddSource(type.HintName, new PropertyTemplate(type, pg.Values, root).TransformText());
 		});
 
 		ctx.RegisterImplementationSourceOutput(allAssets, static (ctx, v) =>
 		{
-			var ((((edits, loads), locals), propz), options) = v;
-
-			if (!options.GlobalOptions.TryGetValue("build_property.RootNamespace", out var root))
-				return;
+			var ((((edits, loads), locals), propz), root) = v;
 
 			Dictionary<string, AssetData> data = [];
 
@@ -99,13 +98,15 @@ public class Generator : IIncrementalGenerator
 
 			foreach (var local in locals)
 			{
-				if (!data.TryGetValue(local.Asset, out var item))
-					data[local.Asset] = item = new(local.Asset, null, null, null, [], []);
+				var asset = $"\"{local.Asset}\"";
+
+				if (!data.TryGetValue(asset, out var item))
+					data[asset] = item = new(asset, null, null, null, [], []);
 
 				if (local.Merge)
 					item.Includes.Add(local.File);
 				else
-					item.File = local.File;
+					item.File = $"\"{local.File}\"";
 			}
 
 			foreach (var p in propz)
@@ -137,12 +138,13 @@ public class Generator : IIncrementalGenerator
 	{
 		var (text, opts) = pair;
 		var meta = opts.GetOptions(text);
+		var folder = opts.GlobalOptions.TryGetValue("build_property.ProjectDir", out var s) ? s : "";
 
 		return
-			meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetLoad", out var s) ?
-			new(text.Path, s, false) :
-			meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetMerge", out s) ?
-			new(text.Path, s, true) :
+			meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetLoad", out s) && s is not "" ?
+			new(Polyfills.GetRelativePath(folder, text.Path).Replace('\\', '/'), s, false) :
+			meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetMerge", out s) && s is not "" ?
+			new(Polyfills.GetRelativePath(folder, text.Path).Replace('\\', '/'), s, true) :
 			null;
 	}
 
@@ -154,12 +156,11 @@ public class Generator : IIncrementalGenerator
 		if (prop.GetMethod is null || prop.SetMethod is not null || prop.IsIndexer)
 			return null;
 
-		var args = ctx.Attributes[0].ConstructorArguments;
-		if (args.Length < 1 || args[0].Value is not string name)
+		if (ctx.Attributes[0].ConstructorArguments is not [var asset, ..] args)
 			return null;
-		string? file = args.Length > 1 ? args[1].Value as string : null;
 
-		cancel.ThrowIfCancellationRequested();
+		var file = args.Length > 1 ? args[1].ToCSharpString() : "null";
+		var name = asset.ToCSharpString();
 
 		return new(prop.GetMeta((PropertyDeclarationSyntax)ctx.TargetNode), name, file);
 	}
