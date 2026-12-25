@@ -21,6 +21,11 @@ public partial class AssetRegisterTemplate(string rootname, IEnumerable<AssetDat
 	public IEnumerable<AssetData> Assets => assets;
 }
 
+public partial class HotReloadTemplate(string rootname)
+{
+	public string Root => rootname;
+}
+
 public sealed record AssetProperty(
 	PropertyData Prop,
 	string Path,

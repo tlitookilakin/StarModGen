@@ -29,17 +29,18 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Namespace));
             this.Write(";\r\n\r\npartial class ");
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write("\r\n{\r\n\tpublic static event Action<");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(">? Applied;\r\n\tpublic static event Action<");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(">? Reset;\r\n\tpublic static event Action<");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(", IGenericModConfigMenuApi>? Registering;\r\n\tpublic static event Action<");
-            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
-            this.Write(", IGenericModConfigMenuApi>? Registered;\r\n\r\n\tpublic partial void Register(global:" +
-                    ":StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manife" +
-                    "st);\r\n\r\n\tprivate partial void _Reset();\r\n\r\n\tprivate partial void _Apply();\r\n}");
+            this.Write(@"
+{
+	public partial void Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest);
+
+	partial void Applied();
+
+	partial void Reset();
+
+	partial void Registering(IGenericModConfigMenuApi api);
+
+	partial void Registered(IGenericModConfigMenuApi api);
+}");
             return this.GenerationEnvironment.ToString();
         }
     }

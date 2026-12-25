@@ -6,7 +6,6 @@ using Newtonsoft.Json.Linq;
 
 namespace <#= Root #>StarModGen;
 
-// TODO hot reload
 public static partial class AssetHelper
 {
 	private static global::StardewModdingAPI.IModHelper Helper = null!;
@@ -17,15 +16,25 @@ public static partial class AssetHelper
 	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, global::System.Action<global::StardewModdingAPI.IAssetData>> assetEditors = [];
 	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, Loader> assetLoaders = [];
 	private static readonly global::System.Collections.Generic.Dictionary<string, global::Newtonsoft.Json.Linq.JToken> rawFileCache = [];
+	private static bool inited = false;
 
-	internal static void Init(global::StardewModdingAPI.IModHelper helper)
+	internal static void Init(global::StardewModdingAPI.IModHelper helper, global::StardewModdingAPI.IMonitor Monitor)
 	{
+		if (inited)
+			return;
+
+		inited = true;
 		Helper = helper;
 		helper.Events.Content.AssetRequested += AssetRequested;
 		helper.Events.Content.AssetsInvalidated += AssetInvalidated;
 
 		AddAsset(LANG_PATH, loader: LoadStrings);
 		RegisterAssets();
+
+		#if DEBUG
+		HotReload.Init(Helper, Monitor);
+		HotReload.FileChanged += FileChanged;
+		#endif
 	}
 
 	public static IAssetValue<T> GetAsset<T>(string path) where T : class
@@ -41,16 +50,6 @@ public static partial class AssetHelper
 		return Helper.GameContent.ParseAssetName(path);
 	}
 
-	public static void FileChanged(string path)
-	{
-		path = global::StardewModdingAPI.Utilities.PathUtilities.NormalizePath(path);
-		rawFileCache.Remove(path);
-
-		if (assetsToReload.TryGetValue(path, out var assets))
-			foreach (var asset in assets)
-				Helper.GameContent.InvalidateCache(asset);
-	}
-
 	public interface IAssetValue<T> where T : class
 	{
 		public T Value { get; }
@@ -59,6 +58,16 @@ public static partial class AssetHelper
 	}
 
 	static partial void RegisterAssets();
+
+	private static void FileChanged(object? _, HotReload.FileChangedEventArgs e)
+	{
+		path = global::StardewModdingAPI.Utilities.PathUtilities.NormalizePath(e.RelativePath);
+		rawFileCache.Remove(path);
+
+		if (assetsToReload.TryGetValue(path, out var assets))
+			foreach (var asset in assets)
+				Helper.GameContent.InvalidateCache(asset);
+	}
 
 	private static void AssetInvalidated(object? sender, global::StardewModdingAPI.Events.AssetsInvalidatedEventArgs e)
 	{

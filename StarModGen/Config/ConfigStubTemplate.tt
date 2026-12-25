@@ -9,14 +9,13 @@ namespace <#= Type.Namespace #>;
 
 partial class <#= Type.Name #>
 {
-	public static event Action<<#= Type.Name #>>? Applied;
-	public static event Action<<#= Type.Name #>>? Reset;
-	public static event Action<<#= Type.Name #>, IGenericModConfigMenuApi>? Registering;
-	public static event Action<<#= Type.Name #>, IGenericModConfigMenuApi>? Registered;
-
 	public partial void Register(global::StardewModdingAPI.IModHelper Helper, global::StardewModdingAPI.IManifest Manifest);
 
-	private partial void _Reset();
+	partial void Applied();
 
-	private partial void _Apply();
+	partial void Reset();
+
+	partial void Registering(IGenericModConfigMenuApi api);
+
+	partial void Registered(IGenericModConfigMenuApi api);
 }

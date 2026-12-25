@@ -1,29 +1,25 @@
 ﻿using StardewModdingAPI;
-using StardModGen.Utils;
+using StarModGen.Demo.StarModGen;
 using StarModGen.Lib;
-using System.Reflection;
 
-namespace StarModGen.Demo
+namespace StarModGen.Demo;
+public class ModEntry : Mod
 {
-	public class ModEntry : Mod
+	internal static Assets Assets = null!;
+	internal static Config config = null!;
+
+	[ModEvent]
+	internal static event EventHandler<InitEventArgs>? OnInit;
+
+	public override void Entry(IModHelper helper)
 	{
-		internal static Assets Assets;
-		internal static Config config;
+		EventBus.Register(helper);
 
-		[ModEvent]
-		internal static event EventHandler<InitEventArgs>? OnInit;
+		Assets = new();
 
-		public override void Entry(IModHelper helper)
-		{
-			EventBus.Register(helper);
+		config = helper.ReadConfig<Config>();
+		config.Register(helper, ModManifest);
 
-			Assets = new();
-			Assets.Setup(helper);
-
-			config = Config.Create(helper, ModManifest);
-			OnInit?.Invoke(this, new(Monitor, Helper));
-
-			var path = GetType().Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ProjectPath")?.Value ?? "";
-		}
+		OnInit?.Invoke(this, new(Monitor, Helper));
 	}
 }

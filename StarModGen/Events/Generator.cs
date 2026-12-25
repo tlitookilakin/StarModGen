@@ -38,9 +38,12 @@ namespace StarModGen.Events
 				var ((root, hooks), handles) = v;
 
 				var hookLookup = hooks.ToDictionary(h => h.type, h => h.hook);
+				hookLookup[$"global::{root}StarModGen.HotReload.SourceChangedEventArgs"] = $"global::{root}StarModGen.HotReload.SourceChanged";
+				hookLookup[$"global::{root}StarModGen.HotReload.FileChangedEventArgs"] = $"global::{root}StarModGen.HotReload.FileChanged";
+
 				IEnumerable<string> hookups = handles
 				.Select(
-					h => TryMapEvent(h.type, hookLookup) is string hook ? $"{hook} += {h.handler};" : null
+					h => TryMapEvent(h.type, hookLookup, root) is string hook ? $"{hook} += {h.handler};" : null
 				)
 				.Where(static h => h is not null)!;
 
@@ -77,7 +80,7 @@ namespace StarModGen.Events
 			return new(argParam.Type.ToDisplayString(Utilities.TypeArgFormat), method.AsCall());
 		}
 
-		private static string? TryMapEvent(string type, Dictionary<string, string> lookup)
+		private static string? TryMapEvent(string type, Dictionary<string, string> lookup, string root)
 		{
 			return type switch
 			{
@@ -135,7 +138,8 @@ namespace StarModGen.Events
 				"global::StardewModdingAPI.Events.ChestInventoryChangedEventArgs" => "Helper.Events.World.ChestInventoryChanged",
 				"global::StardewModdingAPI.Events.TerrainFeatureListChangedEventArgs" => "Helper.Events.World.TerrainFeatureListChanged",
 				"global::StardewModdingAPI.Events.FurnitureListChangedEventArgs" => "Helper.Events.World.FurnitureListChanged",
-				_ => lookup.TryGetValue(type, out var hook) ? hook : null,
+				string v when lookup.TryGetValue(v, out var hook) => hook,
+				_ => null
 			};
 		}
 	}

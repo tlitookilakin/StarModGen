@@ -58,14 +58,12 @@ public class Generator : IIncrementalGenerator
 			.Combine(rawProps.Collect())
 			.Combine(ctx.AnalyzerConfigOptionsProvider);
 
-		var opts = ctx.AnalyzerConfigOptionsProvider;
+		var root = ctx.SelectRootNamespace();
 
-		ctx.RegisterSourceOutput(opts, static (ctx, o) => 
+		ctx.RegisterSourceOutput(root, static (ctx, root) => 
 		{
-			if (!o.GlobalOptions.TryGetValue("build_property.RootNamespace", out var root))
-				return;
-
 			ctx.AddSource("AssetHelper.Static", new AssetHelperTemplate(root).TransformText());
+			ctx.AddSource("HotReload.Static", new HotReloadTemplate(root).TransformText());
 		});
 
 		ctx.RegisterSourceOutput(props, static (ctx, pg) =>

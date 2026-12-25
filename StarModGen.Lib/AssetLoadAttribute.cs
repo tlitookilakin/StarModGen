@@ -8,7 +8,5 @@ namespace StarModGen.Lib
 	/// <param name="Name">The name of the asset it provides</param>
 	[Conditional("STARMOD_ATTRS")]
 	[AttributeUsage(AttributeTargets.Method)]
-	public class AssetLoadAttribute(string Name) : Attribute
-	{
-	}
+	public class AssetLoadAttribute(string Name) : Attribute;
 }

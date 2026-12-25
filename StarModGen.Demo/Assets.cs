@@ -1,30 +1,23 @@
 ﻿using StardewModdingAPI;
 using StardewValley.GameData.Objects;
 using StarModGen.Lib;
-using System.ComponentModel;
 
-namespace StarModGen.Demo
+namespace StarModGen.Demo;
+
+internal partial class Assets
 {
-	internal partial class Assets : INotifyPropertyChanged
+	[Asset("/CustomObjects", "assets/CustomObjects.json")]
+	public partial Dictionary<string, ObjectData> CustomObjects { get; }
+
+	[AssetEdit("Data/Shops")]
+	private void EditTest(IAssetData data)
 	{
-		public event PropertyChangedEventHandler? PropertyChanged;
+		// do stuff
+	}
 
-		[Asset("/CustomObjects", "assets/CustomObjects.json")]
-		public partial Dictionary<string, ObjectData> CustomObjects { get; }
-
-		[AssetEntry]
-		public partial void Setup(IModHelper helper);
-
-		[AssetEdit("Data/Shops")]
-		private void EditTest(IAssetData data)
-		{
-			// do stuff
-		}
-
-		[AssetLoad("/MyData")]
-		private string LoadThing()
-		{
-			return "derp";
-		}
+	[AssetLoad("/MyData")]
+	private string LoadThing()
+	{
+		return "derp";
 	}
 }

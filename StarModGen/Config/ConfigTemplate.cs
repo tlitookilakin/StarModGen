@@ -44,8 +44,9 @@ namespace StarModGen.Config
 
 		var gmcm = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>(""spacechase0.GenericModConfigMenu"");
 		var i18n = Helper.Translation;
+		var handler = new Handler(this, Helper);
 
-		gmcm.Register(Manifest, _Reset, _Apply, false);
+		gmcm.Register(Manifest, handler.Reset, handler.Apply, false);
 		Registering?.Invoke(this, gmcm);
 
 		");
@@ -131,16 +132,20 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(" + \".desc\"));\r\n\t\t");
  } 
-            this.Write("\r\n\t\tRegistered?.Invoke(this, gmcm);\r\n\t}\r\n\r\n\tpublic partial void _Reset()\r\n\t{\r\n\t\t");
+            this.Write("\r\n\t\tRegistered?.Invoke(this, gmcm);\r\n\t}\r\n\r\n\tfile class Handler(");
+            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
+            this.Write(" cfg, global::StardewModdingAPI.IModHelper helper)\r\n\t{\r\n\t\tpublic void Reset()\r\n\t\t" +
+                    "{\r\n\t\t\t");
  foreach (var p in Pages) { foreach (var option in p) { 
-            this.Write("\t\t");
+            this.Write("\t\t\tcfg.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
             this.Write(" = ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Value));
-            this.Write(";\r\n\t\t");
+            this.Write(";\r\n\t\t\t");
  }} 
-            this.Write("\r\n\t\tReset?.Invoke(this);\r\n\t}\r\n\r\n\tpublic partial void _Apply()\r\n\t{\r\n\t\tApplied?.Inv" +
-                    "oke(this);\r\n\t}\r\n}\r\n");
+            this.Write("\r\n\t\t\tcfg.Reset();\r\n\t\t}\r\n\r\n\t\tpublic void Apply()\r\n\t\t{\r\n\t\t\thelper.WriteConfig<");
+            this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
+            this.Write(">(cfg);\r\n\t\t\tcfg.Applied();\r\n\t\t}\r\n\t}\r\n}\r\n");
             return this.GenerationEnvironment.ToString();
         }
     }

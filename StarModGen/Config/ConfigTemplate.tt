@@ -17,8 +17,9 @@ partial class <#= Type.Name #>
 
 		var gmcm = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu");
 		var i18n = Helper.Translation;
+		var handler = new Handler(this, Helper);
 
-		gmcm.Register(Manifest, _Reset, _Apply, false);
+		gmcm.Register(Manifest, handler.Reset, handler.Apply, false);
 		Registering?.Invoke(this, gmcm);
 
 		<# foreach (var page in Pages) { #>
@@ -62,17 +63,21 @@ partial class <#= Type.Name #>
 		Registered?.Invoke(this, gmcm);
 	}
 
-	public partial void _Reset()
+	file class Handler(<#= Type.Name #> cfg, global::StardewModdingAPI.IModHelper helper)
 	{
-		<# foreach (var p in Pages) { foreach (var option in p) { #>
-		<#= option.Property.Name #> = <#= option.Value #>;
-		<# }} #>
+		public void Reset()
+		{
+			<# foreach (var p in Pages) { foreach (var option in p) { #>
+			cfg.<#= option.Property.Name #> = <#= option.Value #>;
+			<# }} #>
 
-		Reset?.Invoke(this);
-	}
+			cfg.Reset();
+		}
 
-	public partial void _Apply()
-	{
-		Applied?.Invoke(this);
+		public void Apply()
+		{
+			helper.WriteConfig<<#= Type.Name #>>(cfg);
+			cfg.Applied();
+		}
 	}
 }
