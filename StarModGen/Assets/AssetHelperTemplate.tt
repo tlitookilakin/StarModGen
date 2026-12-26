@@ -14,7 +14,7 @@ public static partial class AssetHelper
 
 	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, IValueHolder> valueHolders = [];
 	private static readonly global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<global::StardewModdingAPI.IAssetName>> assetsToReload = [];
-	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, global::System.Action<global::StardewModdingAPI.IAssetData>> assetEditors = [];
+	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, global::System.Collections.Generic.List<(global::System.Action<global::StardewModdingAPI.IAssetData>, global::StardewModdingAPI.Events.AssetEditPriority)>> assetEditors = [];
 	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, Loader> assetLoaders = [];
 	private static readonly global::System.Collections.Generic.Dictionary<string, global::Newtonsoft.Json.Linq.JToken> rawFileCache = [];
 	private static bool inited = false;
@@ -82,8 +82,9 @@ public static partial class AssetHelper
 		if (assetLoaders.TryGetValue(e.NameWithoutLocale, out var loader))
 			e.LoadFrom(() => loader.Load(e.DataType), loader.LoadPriority);
 
-		if (assetEditors.TryGetValue(e.NameWithoutLocale, out var editor))
-			e.Edit(editor);
+		if (assetEditors.TryGetValue(e.NameWithoutLocale, out var editors))
+			foreach (var editor in editors)
+				e.Edit(editor.Item1, editor.Item2);
 	}
 
 	private static global::System.Collections.Generic.Dictionary<string, string> LoadStrings()
@@ -91,14 +92,14 @@ public static partial class AssetHelper
 		return Helper.Translation.GetTranslations().ToDictionary(static t => t.Key, static t => t.ToString());
 	}
 
-	private static global::StardewModdingAPI.IAssetName AddAsset<T>(string path, Loader? loader = null, global::System.Action<global::StardewModdingAPI.IAssetData>? edit = null) where T : class
+	private static global::StardewModdingAPI.IAssetName AddAsset<T>(string path, Loader? loader = null, global::System.Collections.Generic.List<(global::System.Action<global::StardewModdingAPI.IAssetData>, global::StardewModdingAPI.Events.AssetEditPriority)>? edit = null) where T : class
 	{
 		var name = AddAsset(path, loader, edit);
 		valueHolders[name] = new ValueHolder<T>(name);
 		return name;
 	}
 
-	private static global::StardewModdingAPI.IAssetName AddAsset(string path, Loader? loader = null, global::System.Action<global::StardewModdingAPI.IAssetData>? edit = null)
+	private static global::StardewModdingAPI.IAssetName AddAsset(string path, Loader? loader = null, global::System.Collections.Generic.List<(global::System.Action<global::StardewModdingAPI.IAssetData>, global::StardewModdingAPI.Events.AssetEditPriority)>? edit = null)
 	{
 		var name = GetNameOf(path);
 

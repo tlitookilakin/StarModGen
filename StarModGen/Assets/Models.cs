@@ -30,7 +30,8 @@ public partial class HotReloadTemplate(string rootname)
 public sealed record AssetProperty(
 	PropertyData Prop,
 	string Path,
-	string? File
+	string? File,
+	string? Priority
 );
 
 public class AssetData(
@@ -38,26 +39,32 @@ public class AssetData(
 	string? file,
 	string? typeArg,
 	string? loader,
-	List<string> includes,
-	List<string> edits
+	List<KeyValuePair<string, string>> includes,
+	List<KeyValuePair<string, string>> edits,
+	string? priority
 )
 {
 	public string Path { get; set; } = path;
 	public string? File { get; set; } = file;
 	public string? TypeArg { get; set; } = typeArg;
 	public string? Loader { get; set; } = loader;
-	public List<string> Includes => includes;
-	public List<string> Edits => edits;
+	public List<KeyValuePair<string, string>> Includes => includes;
+	public List<KeyValuePair<string, string>> Edits => edits;
+	public string? Priority { get; set; } = priority;
 
 	public string GetLoaderString()
-		=> Loader != null ? $"new Loader.FromMethod({Loader})" : 
-		File != null ? $"new Loader.FromFile({File}, GetNameOf({Path}))"
+		=> Loader != null ? $"new Loader.FromMethod({Loader}) {(Priority != null ? "{LoadPriority = " + Priority + "}" : "")}" : 
+		File != null ? $"new Loader.FromFile({File}, GetNameOf({Path})) {(Priority != null ? "{LoadPriority = " + Priority + "}" : "")}"
 		: "null";
 
 	public string GetEditString()
 	{
-		var calls = includes.Select(i => $"CreateInclude(\"{i}\", {Path})").Concat(edits);
-		var s = string.Join(" + ", calls);
+		var calls = includes
+			.Select(i => new KeyValuePair<string, string>($"CreateInclude(\"{i.Key}\", {Path})", i.Value))
+			.Concat(edits)
+			.Select(c => $"({c.Key}, {c.Value})");
+
+		var s = $"[{string.Join(", ", calls)}]";
 		return s is "" ? "null" : s;
 	}
 }

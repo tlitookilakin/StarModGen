@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using StarModGen.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 
@@ -82,40 +83,55 @@ public class Generator : IIncrementalGenerator
 
 			foreach (var ed in edits)
 			{
+				KeyValuePair<string, string> pair = new(ed.Name, GetPriorityString(ed.Priority, true));
 				if (data.TryGetValue(ed.Asset, out var item))
-					item.Edits.Add(ed.Name);
+					item.Edits.Add(pair);
 				else
-					data[ed.Asset] = new(ed.Asset, null, null, null, [], [ed.Name]);
+					data[ed.Asset] = new(ed.Asset, null, null, null, [], [pair], null);
 			}
 
 			foreach (var load in loads)
 			{
 				if (data.TryGetValue(load.Asset, out var item))
+				{
 					item.Loader = load.Name;
+					item.Priority = GetPriorityString(load.Priority, false);
+				}
 				else
-					data[load.Asset] = new(load.Asset, null, null, load.Name, [], []);
+				{
+					data[load.Asset] = new(load.Asset, null, null, load.Name, [], [], GetPriorityString(load.Priority));
+				}
 			}
 
 			foreach (var local in locals)
 			{
 				var asset = $"\"{local.Asset}\"";
+				var priority = GetPriorityString(local.Priority, local.Merge);
 
 				if (!data.TryGetValue(asset, out var item))
-					data[asset] = item = new(asset, null, null, null, [], []);
+					data[asset] = item = new(asset, null, null, null, [], [], null);
 
 				if (local.Merge)
-					item.Includes.Add(local.File);
+				{
+					item.Includes.Add(new(local.File, priority));
+				}
 				else
+				{
 					item.File = $"\"{local.File}\"";
+					item.Priority = priority;
+				}
 			}
 
 			foreach (var p in propz)
 			{
 				if (!data.TryGetValue(p.Path, out var item))
-					data[p.Path] = item = new(p.Path, null, null, null, [], []);
+					data[p.Path] = item = new(p.Path, null, null, null, [], [], null);
 
 				if (p.File != null)
+				{
 					item.File = p.File;
+					item.Priority = GetPriorityString(p.Priority, false);
+				}
 
 				item.TypeArg = p.Prop.TypeArg;
 			}
@@ -130,8 +146,9 @@ public class Generator : IIncrementalGenerator
 			return null;
 
 		var arg = ctx.Attributes[0].ConstructorArguments[0];
+		string? priority = GetPriorityAttribute(method.GetAttributes());
 
-		return new(method.AsCall(), arg.ToCSharpString());
+		return new(method.AsCall(), arg.ToCSharpString(), priority);
 	}
 
 	private static LocalFile? FromLocalFile((AdditionalText, AnalyzerConfigOptionsProvider) pair, CancellationToken _)
@@ -139,13 +156,27 @@ public class Generator : IIncrementalGenerator
 		var (text, opts) = pair;
 		var meta = opts.GetOptions(text);
 		var folder = opts.GlobalOptions.TryGetValue("build_property.ProjectDir", out var s) ? s : "";
+		var priority = meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetPriority", out s) && s is not "" ? s : null;
 
 		return
 			meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetLoad", out s) && s is not "" ?
-			new(Polyfills.GetRelativePath(folder, text.Path).Replace('\\', '/'), s, false) :
+			new(
+				Polyfills.GetRelativePath(folder, text.Path).Replace('\\', '/'), 
+				s, false, priority
+			) :
 			meta.TryGetValue("build_metadata.AdditionalFiles.GameAssetMerge", out s) && s is not "" ?
-			new(Polyfills.GetRelativePath(folder, text.Path).Replace('\\', '/'), s, true) :
+			new(
+				Polyfills.GetRelativePath(folder, text.Path).Replace('\\', '/'), 
+				s, true, priority
+			) :
 			null;
+	}
+
+	private static string GetPriorityString(string? source, bool isEdit = false)
+	{
+		return isEdit
+			? $"global::StardewModdingAPI.Events.AssetEditPriority.{source ?? "Default"}"
+			: $"global::StardewModdingAPI.Events.AssetLoadPriority.{source ?? "Medium"}";
 	}
 
 	private static AssetProperty? CreateAssetProperty(GeneratorAttributeSyntaxContext ctx, CancellationToken cancel)
@@ -161,10 +192,22 @@ public class Generator : IIncrementalGenerator
 
 		var file = args.Length > 1 ? args[1].ToCSharpString() : "null";
 		var name = asset.ToCSharpString();
+		string? priority = GetPriorityAttribute(prop.GetAttributes());
 
-		return new(prop.GetMeta((PropertyDeclarationSyntax)ctx.TargetNode), name, file);
+		return new(prop.GetMeta((PropertyDeclarationSyntax)ctx.TargetNode), name, file, priority);
 	}
 
-	record LocalFile(string File, string Asset, bool Merge);
-	record AssetMethod(string Name, string Asset);
+	private static string? GetPriorityAttribute(ImmutableArray<AttributeData> attrs)
+	{
+		if (attrs.FirstOrDefault(
+			a => a.AttributeClass is { Name: "AssetPriorityAttribute", ContainingNamespace: { Name: "Lib", ContainingNamespace: { Name: "StarModGen", ContainingNamespace.IsGlobalNamespace: true } } }
+		) is AttributeData attr && attr.ConstructorArguments is [var arg, ..])
+		{
+			return arg.Value?.ToString();
+		}
+		return null;
+	}
+
+	record LocalFile(string File, string Asset, bool Merge, string? Priority);
+	record AssetMethod(string Name, string Asset, string? Priority);
 }

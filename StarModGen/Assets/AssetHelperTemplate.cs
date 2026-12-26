@@ -36,114 +36,118 @@ namespace StarModGen.Assets
                     "ictionary<string, global::System.Collections.Generic.List<global::StardewModding" +
                     "API.IAssetName>> assetsToReload = [];\r\n\tprivate static readonly global::System.C" +
                     "ollections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, global::Syst" +
-                    "em.Action<global::StardewModdingAPI.IAssetData>> assetEditors = [];\r\n\tprivate st" +
-                    "atic readonly global::System.Collections.Generic.Dictionary<global::StardewModdi" +
-                    "ngAPI.IAssetName, Loader> assetLoaders = [];\r\n\tprivate static readonly global::S" +
-                    "ystem.Collections.Generic.Dictionary<string, global::Newtonsoft.Json.Linq.JToken" +
-                    "> rawFileCache = [];\r\n\tprivate static bool inited = false;\r\n\r\n\tinternal static v" +
-                    "oid Init(global::StardewModdingAPI.IModHelper helper, global::StardewModdingAPI." +
-                    "IMonitor Monitor)\r\n\t{\r\n\t\tif (inited)\r\n\t\t\treturn;\r\n\r\n\t\tinited = true;\r\n\t\tHelper =" +
-                    " helper;\r\n\t\thelper.Events.Content.AssetRequested += AssetRequested;\r\n\t\thelper.Ev" +
-                    "ents.Content.AssetsInvalidated += AssetInvalidated;\r\n\r\n\t\tAddAsset(LANG_PATH, loa" +
-                    "der: new Loader.FromMethod(LoadStrings));\r\n\t\tRegisterAssets();\r\n\r\n\t\t#if DEBUG\r\n\t" +
-                    "\tHotReload.Init(Helper, Monitor);\r\n\t\tHotReload.FileChanged += FileChanged;\r\n\t\t#e" +
-                    "ndif\r\n\t}\r\n\r\n\tpublic static IAssetValue<T> GetAsset<T>(string path) where T : cla" +
-                    "ss\r\n\t{\r\n\t\treturn (IAssetValue<T>)valueHolders[GetNameOf(path)];\r\n\t}\r\n\r\n\tpublic s" +
-                    "tatic global::StardewModdingAPI.IAssetName GetNameOf(string path)\r\n\t{\r\n\t\tif (pat" +
-                    "h.Length != 0 && path[0] is \'/\')\r\n\t\t\tpath = \"Mods/\" + MOD_ID + path;\r\n\r\n\t\treturn" +
-                    " Helper.GameContent.ParseAssetName(path);\r\n\t}\r\n\r\n\tpublic interface IAssetValue<T" +
-                    "> where T : class\r\n\t{\r\n\t\tpublic T Value { get; }\r\n\r\n\t\tpublic void Invalidate();\r" +
-                    "\n\t}\r\n\r\n\tstatic partial void RegisterAssets();\r\n\r\n\tprivate static void FileChange" +
-                    "d(object? _, HotReload.FileChangedEventArgs e)\r\n\t{\r\n\t\tvar path = global::Stardew" +
-                    "ModdingAPI.Utilities.PathUtilities.NormalizePath(e.RelativePath);\r\n\t\trawFileCach" +
-                    "e.Remove(path);\r\n\r\n\t\tif (assetsToReload.TryGetValue(path, out var assets))\r\n\t\t\tf" +
-                    "oreach (var asset in assets)\r\n\t\t\t\tHelper.GameContent.InvalidateCache(asset);\r\n\t}" +
-                    "\r\n\r\n\tprivate static void AssetInvalidated(object? sender, global::StardewModding" +
-                    "API.Events.AssetsInvalidatedEventArgs e)\r\n\t{\r\n\t\tforeach (var name in e.NamesWith" +
-                    "outLocale)\r\n\t\t\tif (valueHolders.TryGetValue(name, out var holder))\r\n\t\t\t\tholder.R" +
-                    "eset();\r\n\t}\r\n\r\n\tprivate static void AssetRequested(object? sender, global::Stard" +
-                    "ewModdingAPI.Events.AssetRequestedEventArgs e)\r\n\t{\r\n\t\tif (assetLoaders.TryGetVal" +
-                    "ue(e.NameWithoutLocale, out var loader))\r\n\t\t\te.LoadFrom(() => loader.Load(e.Data" +
-                    "Type), loader.LoadPriority);\r\n\r\n\t\tif (assetEditors.TryGetValue(e.NameWithoutLoca" +
-                    "le, out var editor))\r\n\t\t\te.Edit(editor);\r\n\t}\r\n\r\n\tprivate static global::System.C" +
-                    "ollections.Generic.Dictionary<string, string> LoadStrings()\r\n\t{\r\n\t\treturn Helper" +
-                    ".Translation.GetTranslations().ToDictionary(static t => t.Key, static t => t.ToS" +
-                    "tring());\r\n\t}\r\n\r\n\tprivate static global::StardewModdingAPI.IAssetName AddAsset<T" +
-                    ">(string path, Loader? loader = null, global::System.Action<global::StardewModdi" +
-                    "ngAPI.IAssetData>? edit = null) where T : class\r\n\t{\r\n\t\tvar name = AddAsset(path," +
-                    " loader, edit);\r\n\t\tvalueHolders[name] = new ValueHolder<T>(name);\r\n\t\treturn name" +
-                    ";\r\n\t}\r\n\r\n\tprivate static global::StardewModdingAPI.IAssetName AddAsset(string pa" +
-                    "th, Loader? loader = null, global::System.Action<global::StardewModdingAPI.IAsse" +
-                    "tData>? edit = null)\r\n\t{\r\n\t\tvar name = GetNameOf(path);\r\n\r\n\t\tif (edit != null)\r\n" +
-                    "\t\t\tassetEditors[name] = edit;\r\n\r\n\t\tif (loader != null)\r\n\t\t\tassetLoaders[name] = " +
-                    "loader;\r\n\r\n\t\treturn name;\r\n\t}\r\n\r\n\tprivate static global::System.Action<global::S" +
-                    "tardewModdingAPI.IAssetData> CreateInclude(string from, string to)\r\n\t{\r\n\t\tvar to" +
-                    "Name = GetNameOf(to);\r\n\t\tfrom = global::StardewModdingAPI.Utilities.PathUtilitie" +
-                    "s.NormalizePath(from);\r\n\t\tif (assetsToReload.TryGetValue(from, out var assets))\r" +
-                    "\n\t\t\tassets.Add(toName);\r\n\r\n\t\treturn includeMethod.CreateDelegate<global::System." +
-                    "Action<global::StardewModdingAPI.IAssetData>>(from);\r\n\t}\r\n\r\n\tprivate static void" +
-                    " Include(string from, global::StardewModdingAPI.IAssetData asset)\r\n\t{\r\n\t\tif (!ra" +
-                    "wFileCache.TryGetValue(from, out var raw))\r\n\t\t\trawFileCache[from] = raw = Interp" +
-                    "olate(Helper.ModContent.Load<global::Newtonsoft.Json.Linq.JToken>(from));\r\n\r\n\t\to" +
-                    "bject? parsed;\r\n\t\ttry\r\n\t\t{\r\n\t\t\tparsed = raw.ToObject(asset.DataType);\r\n\t\t}\r\n\t\tca" +
-                    "tch (global::System.Exception e)\r\n\t\t{\r\n\t\t\tthrow new global::System.InvalidOperat" +
-                    "ionException(\r\n\t\t\t\t$\"Failed to include file {from}! Json could not be converted " +
-                    "to expected data type: {asset.DataType}\",\r\n\t\t\t\te\r\n\t\t\t);\r\n\t\t}\r\n\r\n\t\tif (asset.Data" +
-                    " is global::System.Collections.IList toList && parsed is global::System.Collecti" +
-                    "ons.IList fromList)\r\n\t\t{\r\n\t\t\tforeach (var item in fromList)\r\n\t\t\t\ttoList.Add(item" +
-                    ");\r\n\t\t}\r\n\t\telse if (asset.Data is global::System.Collections.IDictionary toDict " +
-                    "&& parsed is global::System.Collections.IDictionary fromDict)\r\n\t\t{\r\n\t\t\tforeach (" +
-                    "var key in fromDict.Keys)\r\n\t\t\t\ttoDict.Add(key, fromDict[key]);\r\n\t\t}\r\n\t\telse\r\n\t\t{" +
-                    "\r\n\t\t\tthrow new global::System.InvalidOperationException($\"Failed to include file" +
-                    " {from}! Unsupported data type: {asset.DataType}\");\r\n\t\t}\r\n\t}\r\n\r\n\tprivate static " +
-                    "global::Newtonsoft.Json.Linq.JToken Interpolate(global::Newtonsoft.Json.Linq.JTo" +
-                    "ken raw)\r\n\t{\r\n\t\tswitch (raw.Type)\r\n\t\t{\r\n\t\t\tcase global::Newtonsoft.Json.Linq.JTo" +
-                    "kenType.Array:\r\n\t\t\t\tvar arr = (global::Newtonsoft.Json.Linq.JArray)raw;\r\n\t\t\t\tfor" +
-                    " (int i = 0; i < arr.Count; i++)\r\n\t\t\t\t\tarr[i] = Interpolate(arr[i]);\r\n\t\t\t\tbreak;" +
-                    "\r\n\r\n\t\t\tcase global::Newtonsoft.Json.Linq.JTokenType.Object:\r\n\t\t\t\tvar obj = (glob" +
-                    "al::Newtonsoft.Json.Linq.JObject)raw;\r\n\t\t\t\tforeach (var (key, value) in obj)\r\n\t\t" +
-                    "\t\t\tif (key != null && value != null)\r\n\t\t\t\t\t\tobj[key.Replace(\"{{ModId}}\", MOD_ID," +
-                    " global::System.StringComparison.OrdinalIgnoreCase)] = Interpolate(value);\r\n\t\t\t\t" +
-                    "break;\r\n\r\n\t\t\tcase global::Newtonsoft.Json.Linq.JTokenType.String:\r\n\t\t\t\treturn gl" +
-                    "obal::Newtonsoft.Json.Linq.JValue.CreateString(raw.Value<string>()!\r\n\t\t\t\t\t.Repla" +
-                    "ce(\"{{ModId}}\", MOD_ID, global::System.StringComparison.OrdinalIgnoreCase)\r\n\t\t\t\t" +
-                    "\t.Replace(\"{{Strings}}\", LANG_PATH.Replace(\'/\', \'\\\\\'), global::System.StringComp" +
-                    "arison.OrdinalIgnoreCase)\r\n\t\t\t\t);\r\n\t\t}\r\n\r\n\t\treturn raw;\r\n\t}\r\n\r\n\tprivate static g" +
-                    "lobal::Microsoft.Xna.Framework.Graphics.Effect LoadEffect(string file, global::S" +
-                    "ystem.Reflection.Assembly? asm = null)\r\n\t{\r\n\t\tasm ??= global::System.Reflection." +
-                    "Assembly.GetExecutingAssembly();\r\n\t\tvar asmName = asm.GetName().Name;\r\n\r\n\t\tusing" +
-                    " global::System.IO.Stream stream =\r\n#if DEBUG\r\n\t\tglobal::System.IO.File.OpenRead" +
-                    "(global::System.IO.Path.Join(Helper.DirectoryPath, file));\r\n#else\r\n\t\tasm.GetMani" +
-                    "festResourceStream(asmName + \'.\' + file.Replace(\'/\', \'.\').Replace(\'\\\\\', \'.\'))!;\r" +
-                    "\n#endif\r\n\r\n\t\tusing var reader = new global::System.IO.BinaryReader(stream);\r\n\t\tr" +
-                    "eturn new(global::StardewValley.Game1.graphics.GraphicsDevice, reader.ReadBytes(" +
-                    "(int)stream.Length));\r\n\t}\r\n\r\n\tprivate interface IValueHolder\r\n\t{\r\n\t\tpublic void " +
-                    "Reset();\r\n\t\tpublic void Invalidate();\r\n\t}\r\n\r\n\tprivate class ValueHolder<T>(globa" +
-                    "l::StardewModdingAPI.IAssetName name) :\r\n\t\tIValueHolder,\r\n\t\tIAssetValue<T> where" +
-                    " T : class\r\n\t{\r\n\t\tprivate T? value;\r\n\t\tpublic T Value\r\n\t\t\t=> value ??= Helper.Ga" +
-                    "meContent.Load<T>(name);\r\n\r\n\t\tpublic void Invalidate()\r\n\t\t{\r\n\t\t\tHelper.GameConte" +
-                    "nt.InvalidateCache(name);\r\n\t\t}\r\n\r\n\t\tpublic void Reset()\r\n\t\t{\r\n\t\t\tvalue = null;\r\n" +
-                    "\t\t}\r\n\t}\r\n\r\n\tprivate abstract class Loader\r\n\t{\r\n\t\tpublic abstract object Load(glo" +
-                    "bal::System.Type dataType);\r\n\r\n\t\tpublic global::StardewModdingAPI.Events.AssetLo" +
-                    "adPriority LoadPriority { get; init; }\r\n\r\n\t\tpublic sealed class FromMethod(globa" +
-                    "l::System.Func<object> factory) : Loader\r\n\t\t{\r\n\t\t\tpublic override object Load(gl" +
-                    "obal::System.Type dataType)\r\n\t\t\t{\r\n\t\t\t\treturn factory();\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tpublic " +
-                    "sealed class FromFile : Loader\r\n\t\t{\r\n\t\t\tprivate readonly string file;\r\n\r\n\t\t\tpubl" +
-                    "ic FromFile(string which, global::StardewModdingAPI.IAssetName name)\r\n\t\t\t{\r\n\t\t\t\t" +
-                    "which = global::StardewModdingAPI.Utilities.PathUtilities.NormalizePath(which);\r" +
-                    "\n\t\t\t\tfile = which;\r\n\t\t\t\tif (assetsToReload.TryGetValue(which, out var names))\r\n\t" +
-                    "\t\t\t\tnames.Add(name);\r\n\t\t\t\telse\r\n\t\t\t\t\tassetsToReload[which] = [name];\r\n\t\t\t}\r\n\r\n\t\t" +
-                    "\tpublic override object Load(global::System.Type dataType)\r\n\t\t\t{\r\n\t\t\t\tif (dataTy" +
-                    "pe == typeof(global::Microsoft.Xna.Framework.Graphics.Effect))\r\n\t\t\t\t\treturn Load" +
-                    "Effect(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::StardewModdingAPI.IRawTextur" +
-                    "eData))\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::StardewModdingAPI.IRawTextur" +
-                    "eData>(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::Microsoft.Xna.Framework.Grap" +
-                    "hics.Texture2D))\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::Microsoft.Xna.Frame" +
-                    "work.Graphics.Texture2D>(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::xTile.Map)" +
-                    ")\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::xTile.Map>(file);\r\n\r\n\t\t\t\tif (!rawF" +
-                    "ileCache.TryGetValue(file, out var raw))\r\n\t\t\t\t\trawFileCache[file] = raw = Interp" +
-                    "olate(Helper.ModContent.Load<global::Newtonsoft.Json.Linq.JToken>(file));\r\n\r\n\t\t\t" +
-                    "\treturn raw.ToObject(dataType)!;\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n}\r\n");
+                    "em.Collections.Generic.List<(global::System.Action<global::StardewModdingAPI.IAs" +
+                    "setData>, global::StardewModdingAPI.Events.AssetEditPriority)>> assetEditors = [" +
+                    "];\r\n\tprivate static readonly global::System.Collections.Generic.Dictionary<globa" +
+                    "l::StardewModdingAPI.IAssetName, Loader> assetLoaders = [];\r\n\tprivate static rea" +
+                    "donly global::System.Collections.Generic.Dictionary<string, global::Newtonsoft.J" +
+                    "son.Linq.JToken> rawFileCache = [];\r\n\tprivate static bool inited = false;\r\n\r\n\tin" +
+                    "ternal static void Init(global::StardewModdingAPI.IModHelper helper, global::Sta" +
+                    "rdewModdingAPI.IMonitor Monitor)\r\n\t{\r\n\t\tif (inited)\r\n\t\t\treturn;\r\n\r\n\t\tinited = tr" +
+                    "ue;\r\n\t\tHelper = helper;\r\n\t\thelper.Events.Content.AssetRequested += AssetRequeste" +
+                    "d;\r\n\t\thelper.Events.Content.AssetsInvalidated += AssetInvalidated;\r\n\r\n\t\tAddAsset" +
+                    "(LANG_PATH, loader: new Loader.FromMethod(LoadStrings));\r\n\t\tRegisterAssets();\r\n\r" +
+                    "\n\t\t#if DEBUG\r\n\t\tHotReload.Init(Helper, Monitor);\r\n\t\tHotReload.FileChanged += Fil" +
+                    "eChanged;\r\n\t\t#endif\r\n\t}\r\n\r\n\tpublic static IAssetValue<T> GetAsset<T>(string path" +
+                    ") where T : class\r\n\t{\r\n\t\treturn (IAssetValue<T>)valueHolders[GetNameOf(path)];\r\n" +
+                    "\t}\r\n\r\n\tpublic static global::StardewModdingAPI.IAssetName GetNameOf(string path)" +
+                    "\r\n\t{\r\n\t\tif (path.Length != 0 && path[0] is \'/\')\r\n\t\t\tpath = \"Mods/\" + MOD_ID + pa" +
+                    "th;\r\n\r\n\t\treturn Helper.GameContent.ParseAssetName(path);\r\n\t}\r\n\r\n\tpublic interfac" +
+                    "e IAssetValue<T> where T : class\r\n\t{\r\n\t\tpublic T Value { get; }\r\n\r\n\t\tpublic void" +
+                    " Invalidate();\r\n\t}\r\n\r\n\tstatic partial void RegisterAssets();\r\n\r\n\tprivate static " +
+                    "void FileChanged(object? _, HotReload.FileChangedEventArgs e)\r\n\t{\r\n\t\tvar path = " +
+                    "global::StardewModdingAPI.Utilities.PathUtilities.NormalizePath(e.RelativePath);" +
+                    "\r\n\t\trawFileCache.Remove(path);\r\n\r\n\t\tif (assetsToReload.TryGetValue(path, out var" +
+                    " assets))\r\n\t\t\tforeach (var asset in assets)\r\n\t\t\t\tHelper.GameContent.InvalidateCa" +
+                    "che(asset);\r\n\t}\r\n\r\n\tprivate static void AssetInvalidated(object? sender, global:" +
+                    ":StardewModdingAPI.Events.AssetsInvalidatedEventArgs e)\r\n\t{\r\n\t\tforeach (var name" +
+                    " in e.NamesWithoutLocale)\r\n\t\t\tif (valueHolders.TryGetValue(name, out var holder)" +
+                    ")\r\n\t\t\t\tholder.Reset();\r\n\t}\r\n\r\n\tprivate static void AssetRequested(object? sender" +
+                    ", global::StardewModdingAPI.Events.AssetRequestedEventArgs e)\r\n\t{\r\n\t\tif (assetLo" +
+                    "aders.TryGetValue(e.NameWithoutLocale, out var loader))\r\n\t\t\te.LoadFrom(() => loa" +
+                    "der.Load(e.DataType), loader.LoadPriority);\r\n\r\n\t\tif (assetEditors.TryGetValue(e." +
+                    "NameWithoutLocale, out var editors))\r\n\t\t\tforeach (var editor in editors)\r\n\t\t\t\te." +
+                    "Edit(editor.Item1, editor.Item2);\r\n\t}\r\n\r\n\tprivate static global::System.Collecti" +
+                    "ons.Generic.Dictionary<string, string> LoadStrings()\r\n\t{\r\n\t\treturn Helper.Transl" +
+                    "ation.GetTranslations().ToDictionary(static t => t.Key, static t => t.ToString()" +
+                    ");\r\n\t}\r\n\r\n\tprivate static global::StardewModdingAPI.IAssetName AddAsset<T>(strin" +
+                    "g path, Loader? loader = null, global::System.Collections.Generic.List<(global::" +
+                    "System.Action<global::StardewModdingAPI.IAssetData>, global::StardewModdingAPI.E" +
+                    "vents.AssetEditPriority)>? edit = null) where T : class\r\n\t{\r\n\t\tvar name = AddAss" +
+                    "et(path, loader, edit);\r\n\t\tvalueHolders[name] = new ValueHolder<T>(name);\r\n\t\tret" +
+                    "urn name;\r\n\t}\r\n\r\n\tprivate static global::StardewModdingAPI.IAssetName AddAsset(s" +
+                    "tring path, Loader? loader = null, global::System.Collections.Generic.List<(glob" +
+                    "al::System.Action<global::StardewModdingAPI.IAssetData>, global::StardewModdingA" +
+                    "PI.Events.AssetEditPriority)>? edit = null)\r\n\t{\r\n\t\tvar name = GetNameOf(path);\r\n" +
+                    "\r\n\t\tif (edit != null)\r\n\t\t\tassetEditors[name] = edit;\r\n\r\n\t\tif (loader != null)\r\n\t" +
+                    "\t\tassetLoaders[name] = loader;\r\n\r\n\t\treturn name;\r\n\t}\r\n\r\n\tprivate static global::" +
+                    "System.Action<global::StardewModdingAPI.IAssetData> CreateInclude(string from, s" +
+                    "tring to)\r\n\t{\r\n\t\tvar toName = GetNameOf(to);\r\n\t\tfrom = global::StardewModdingAPI" +
+                    ".Utilities.PathUtilities.NormalizePath(from);\r\n\t\tif (assetsToReload.TryGetValue(" +
+                    "from, out var assets))\r\n\t\t\tassets.Add(toName);\r\n\r\n\t\treturn includeMethod.CreateD" +
+                    "elegate<global::System.Action<global::StardewModdingAPI.IAssetData>>(from);\r\n\t}\r" +
+                    "\n\r\n\tprivate static void Include(string from, global::StardewModdingAPI.IAssetDat" +
+                    "a asset)\r\n\t{\r\n\t\tif (!rawFileCache.TryGetValue(from, out var raw))\r\n\t\t\trawFileCac" +
+                    "he[from] = raw = Interpolate(Helper.ModContent.Load<global::Newtonsoft.Json.Linq" +
+                    ".JToken>(from));\r\n\r\n\t\tobject? parsed;\r\n\t\ttry\r\n\t\t{\r\n\t\t\tparsed = raw.ToObject(asse" +
+                    "t.DataType);\r\n\t\t}\r\n\t\tcatch (global::System.Exception e)\r\n\t\t{\r\n\t\t\tthrow new globa" +
+                    "l::System.InvalidOperationException(\r\n\t\t\t\t$\"Failed to include file {from}! Json " +
+                    "could not be converted to expected data type: {asset.DataType}\",\r\n\t\t\t\te\r\n\t\t\t);\r\n" +
+                    "\t\t}\r\n\r\n\t\tif (asset.Data is global::System.Collections.IList toList && parsed is " +
+                    "global::System.Collections.IList fromList)\r\n\t\t{\r\n\t\t\tforeach (var item in fromLis" +
+                    "t)\r\n\t\t\t\ttoList.Add(item);\r\n\t\t}\r\n\t\telse if (asset.Data is global::System.Collecti" +
+                    "ons.IDictionary toDict && parsed is global::System.Collections.IDictionary fromD" +
+                    "ict)\r\n\t\t{\r\n\t\t\tforeach (var key in fromDict.Keys)\r\n\t\t\t\ttoDict.Add(key, fromDict[k" +
+                    "ey]);\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tthrow new global::System.InvalidOperationException($" +
+                    "\"Failed to include file {from}! Unsupported data type: {asset.DataType}\");\r\n\t\t}\r" +
+                    "\n\t}\r\n\r\n\tprivate static global::Newtonsoft.Json.Linq.JToken Interpolate(global::N" +
+                    "ewtonsoft.Json.Linq.JToken raw)\r\n\t{\r\n\t\tswitch (raw.Type)\r\n\t\t{\r\n\t\t\tcase global::N" +
+                    "ewtonsoft.Json.Linq.JTokenType.Array:\r\n\t\t\t\tvar arr = (global::Newtonsoft.Json.Li" +
+                    "nq.JArray)raw;\r\n\t\t\t\tfor (int i = 0; i < arr.Count; i++)\r\n\t\t\t\t\tarr[i] = Interpola" +
+                    "te(arr[i]);\r\n\t\t\t\tbreak;\r\n\r\n\t\t\tcase global::Newtonsoft.Json.Linq.JTokenType.Objec" +
+                    "t:\r\n\t\t\t\tvar obj = (global::Newtonsoft.Json.Linq.JObject)raw;\r\n\t\t\t\tforeach (var (" +
+                    "key, value) in obj)\r\n\t\t\t\t\tif (key != null && value != null)\r\n\t\t\t\t\t\tobj[key.Repla" +
+                    "ce(\"{{ModId}}\", MOD_ID, global::System.StringComparison.OrdinalIgnoreCase)] = In" +
+                    "terpolate(value);\r\n\t\t\t\tbreak;\r\n\r\n\t\t\tcase global::Newtonsoft.Json.Linq.JTokenType" +
+                    ".String:\r\n\t\t\t\treturn global::Newtonsoft.Json.Linq.JValue.CreateString(raw.Value<" +
+                    "string>()!\r\n\t\t\t\t\t.Replace(\"{{ModId}}\", MOD_ID, global::System.StringComparison.O" +
+                    "rdinalIgnoreCase)\r\n\t\t\t\t\t.Replace(\"{{Strings}}\", LANG_PATH.Replace(\'/\', \'\\\\\'), gl" +
+                    "obal::System.StringComparison.OrdinalIgnoreCase)\r\n\t\t\t\t);\r\n\t\t}\r\n\r\n\t\treturn raw;\r\n" +
+                    "\t}\r\n\r\n\tprivate static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect" +
+                    "(string file, global::System.Reflection.Assembly? asm = null)\r\n\t{\r\n\t\tasm ??= glo" +
+                    "bal::System.Reflection.Assembly.GetExecutingAssembly();\r\n\t\tvar asmName = asm.Get" +
+                    "Name().Name;\r\n\r\n\t\tusing global::System.IO.Stream stream =\r\n#if DEBUG\r\n\t\tglobal::" +
+                    "System.IO.File.OpenRead(global::System.IO.Path.Join(Helper.DirectoryPath, file))" +
+                    ";\r\n#else\r\n\t\tasm.GetManifestResourceStream(asmName + \'.\' + file.Replace(\'/\', \'.\')" +
+                    ".Replace(\'\\\\\', \'.\'))!;\r\n#endif\r\n\r\n\t\tusing var reader = new global::System.IO.Bin" +
+                    "aryReader(stream);\r\n\t\treturn new(global::StardewValley.Game1.graphics.GraphicsDe" +
+                    "vice, reader.ReadBytes((int)stream.Length));\r\n\t}\r\n\r\n\tprivate interface IValueHol" +
+                    "der\r\n\t{\r\n\t\tpublic void Reset();\r\n\t\tpublic void Invalidate();\r\n\t}\r\n\r\n\tprivate cla" +
+                    "ss ValueHolder<T>(global::StardewModdingAPI.IAssetName name) :\r\n\t\tIValueHolder,\r" +
+                    "\n\t\tIAssetValue<T> where T : class\r\n\t{\r\n\t\tprivate T? value;\r\n\t\tpublic T Value\r\n\t\t" +
+                    "\t=> value ??= Helper.GameContent.Load<T>(name);\r\n\r\n\t\tpublic void Invalidate()\r\n\t" +
+                    "\t{\r\n\t\t\tHelper.GameContent.InvalidateCache(name);\r\n\t\t}\r\n\r\n\t\tpublic void Reset()\r\n" +
+                    "\t\t{\r\n\t\t\tvalue = null;\r\n\t\t}\r\n\t}\r\n\r\n\tprivate abstract class Loader\r\n\t{\r\n\t\tpublic a" +
+                    "bstract object Load(global::System.Type dataType);\r\n\r\n\t\tpublic global::StardewMo" +
+                    "ddingAPI.Events.AssetLoadPriority LoadPriority { get; init; }\r\n\r\n\t\tpublic sealed" +
+                    " class FromMethod(global::System.Func<object> factory) : Loader\r\n\t\t{\r\n\t\t\tpublic " +
+                    "override object Load(global::System.Type dataType)\r\n\t\t\t{\r\n\t\t\t\treturn factory();\r" +
+                    "\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tpublic sealed class FromFile : Loader\r\n\t\t{\r\n\t\t\tprivate readonly " +
+                    "string file;\r\n\r\n\t\t\tpublic FromFile(string which, global::StardewModdingAPI.IAsse" +
+                    "tName name)\r\n\t\t\t{\r\n\t\t\t\twhich = global::StardewModdingAPI.Utilities.PathUtilities" +
+                    ".NormalizePath(which);\r\n\t\t\t\tfile = which;\r\n\t\t\t\tif (assetsToReload.TryGetValue(wh" +
+                    "ich, out var names))\r\n\t\t\t\t\tnames.Add(name);\r\n\t\t\t\telse\r\n\t\t\t\t\tassetsToReload[which" +
+                    "] = [name];\r\n\t\t\t}\r\n\r\n\t\t\tpublic override object Load(global::System.Type dataType" +
+                    ")\r\n\t\t\t{\r\n\t\t\t\tif (dataType == typeof(global::Microsoft.Xna.Framework.Graphics.Eff" +
+                    "ect))\r\n\t\t\t\t\treturn LoadEffect(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::Stard" +
+                    "ewModdingAPI.IRawTextureData))\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::Stard" +
+                    "ewModdingAPI.IRawTextureData>(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::Micro" +
+                    "soft.Xna.Framework.Graphics.Texture2D))\r\n\t\t\t\t\treturn Helper.ModContent.Load<glob" +
+                    "al::Microsoft.Xna.Framework.Graphics.Texture2D>(file);\r\n\r\n\t\t\t\tif (dataType == ty" +
+                    "peof(global::xTile.Map))\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::xTile.Map>(" +
+                    "file);\r\n\r\n\t\t\t\tif (!rawFileCache.TryGetValue(file, out var raw))\r\n\t\t\t\t\trawFileCac" +
+                    "he[file] = raw = Interpolate(Helper.ModContent.Load<global::Newtonsoft.Json.Linq" +
+                    ".JToken>(file));\r\n\r\n\t\t\t\treturn raw.ToObject(dataType)!;\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n}\r\n");
             return this.GenerationEnvironment.ToString();
         }
     }
