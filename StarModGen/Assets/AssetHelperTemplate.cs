@@ -113,41 +113,41 @@ namespace StarModGen.Assets
                     "string>()!\r\n\t\t\t\t\t.Replace(\"{{ModId}}\", MOD_ID, global::System.StringComparison.O" +
                     "rdinalIgnoreCase)\r\n\t\t\t\t\t.Replace(\"{{Strings}}\", LANG_PATH.Replace(\'/\', \'\\\\\'), gl" +
                     "obal::System.StringComparison.OrdinalIgnoreCase)\r\n\t\t\t\t);\r\n\t\t}\r\n\r\n\t\treturn raw;\r\n" +
-                    "\t}\r\n\r\n\tprivate static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect" +
-                    "(string file, global::System.Reflection.Assembly? asm = null)\r\n\t{\r\n\t\tasm ??= glo" +
-                    "bal::System.Reflection.Assembly.GetExecutingAssembly();\r\n\t\tvar asmName = asm.Get" +
-                    "Name().Name;\r\n\r\n\t\tusing global::System.IO.Stream stream =\r\n#if DEBUG\r\n\t\tglobal::" +
-                    "System.IO.File.OpenRead(global::System.IO.Path.Join(Helper.DirectoryPath, file))" +
-                    ";\r\n#else\r\n\t\tasm.GetManifestResourceStream(asmName + \'.\' + file.Replace(\'/\', \'.\')" +
-                    ".Replace(\'\\\\\', \'.\'))!;\r\n#endif\r\n\r\n\t\tusing var reader = new global::System.IO.Bin" +
-                    "aryReader(stream);\r\n\t\treturn new(global::StardewValley.Game1.graphics.GraphicsDe" +
-                    "vice, reader.ReadBytes((int)stream.Length));\r\n\t}\r\n\r\n\tprivate interface IValueHol" +
-                    "der\r\n\t{\r\n\t\tpublic void Reset();\r\n\t\tpublic void Invalidate();\r\n\t}\r\n\r\n\tprivate cla" +
-                    "ss ValueHolder<T>(global::StardewModdingAPI.IAssetName name) :\r\n\t\tIValueHolder,\r" +
-                    "\n\t\tIAssetValue<T> where T : class\r\n\t{\r\n\t\tprivate T? value;\r\n\t\tpublic T Value\r\n\t\t" +
-                    "\t=> value ??= Helper.GameContent.Load<T>(name);\r\n\r\n\t\tpublic void Invalidate()\r\n\t" +
-                    "\t{\r\n\t\t\tHelper.GameContent.InvalidateCache(name);\r\n\t\t}\r\n\r\n\t\tpublic void Reset()\r\n" +
-                    "\t\t{\r\n\t\t\tvalue = null;\r\n\t\t}\r\n\t}\r\n\r\n\tprivate abstract class Loader\r\n\t{\r\n\t\tpublic a" +
-                    "bstract object Load(global::System.Type dataType);\r\n\r\n\t\tpublic global::StardewMo" +
-                    "ddingAPI.Events.AssetLoadPriority LoadPriority { get; init; }\r\n\r\n\t\tpublic sealed" +
-                    " class FromMethod(global::System.Func<object> factory) : Loader\r\n\t\t{\r\n\t\t\tpublic " +
-                    "override object Load(global::System.Type dataType)\r\n\t\t\t{\r\n\t\t\t\treturn factory();\r" +
-                    "\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tpublic sealed class FromFile : Loader\r\n\t\t{\r\n\t\t\tprivate readonly " +
-                    "string file;\r\n\r\n\t\t\tpublic FromFile(string which, global::StardewModdingAPI.IAsse" +
-                    "tName name)\r\n\t\t\t{\r\n\t\t\t\twhich = global::StardewModdingAPI.Utilities.PathUtilities" +
-                    ".NormalizePath(which);\r\n\t\t\t\tfile = which;\r\n\t\t\t\tif (assetsToReload.TryGetValue(wh" +
-                    "ich, out var names))\r\n\t\t\t\t\tnames.Add(name);\r\n\t\t\t\telse\r\n\t\t\t\t\tassetsToReload[which" +
-                    "] = [name];\r\n\t\t\t}\r\n\r\n\t\t\tpublic override object Load(global::System.Type dataType" +
-                    ")\r\n\t\t\t{\r\n\t\t\t\tif (dataType == typeof(global::Microsoft.Xna.Framework.Graphics.Eff" +
-                    "ect))\r\n\t\t\t\t\treturn LoadEffect(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::Stard" +
-                    "ewModdingAPI.IRawTextureData))\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::Stard" +
-                    "ewModdingAPI.IRawTextureData>(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::Micro" +
-                    "soft.Xna.Framework.Graphics.Texture2D))\r\n\t\t\t\t\treturn Helper.ModContent.Load<glob" +
-                    "al::Microsoft.Xna.Framework.Graphics.Texture2D>(file);\r\n\r\n\t\t\t\tif (dataType == ty" +
-                    "peof(global::xTile.Map))\r\n\t\t\t\t\treturn Helper.ModContent.Load<global::xTile.Map>(" +
-                    "file);\r\n\r\n\t\t\t\tif (!rawFileCache.TryGetValue(file, out var raw))\r\n\t\t\t\t\trawFileCac" +
-                    "he[file] = raw = Interpolate(Helper.ModContent.Load<global::Newtonsoft.Json.Linq" +
-                    ".JToken>(file));\r\n\r\n\t\t\t\treturn raw.ToObject(dataType)!;\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n}\r\n");
+                    "\t}\r\n\r\n\tpublic static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect(" +
+                    "string file)\r\n\t{\r\n\t\tvar asm = global::System.Reflection.Assembly.GetExecutingAss" +
+                    "embly();\r\n\t\tvar asmName = asm.GetName().Name;\r\n\r\n\t\tusing global::System.IO.Strea" +
+                    "m stream =\r\n#if DEBUG\r\n\t\tglobal::System.IO.File.OpenRead(global::System.IO.Path." +
+                    "Join(Helper.DirectoryPath, file));\r\n#else\r\n\t\tasm.GetManifestResourceStream(asmNa" +
+                    "me + \'.\' + file.Replace(\'/\', \'.\').Replace(\'\\\\\', \'.\'))!;\r\n#endif\r\n\r\n\t\tusing var r" +
+                    "eader = new global::System.IO.BinaryReader(stream);\r\n\t\treturn new(global::Starde" +
+                    "wValley.Game1.graphics.GraphicsDevice, reader.ReadBytes((int)stream.Length));\r\n\t" +
+                    "}\r\n\r\n\tprivate interface IValueHolder\r\n\t{\r\n\t\tpublic void Reset();\r\n\t\tpublic void " +
+                    "Invalidate();\r\n\t}\r\n\r\n\tprivate class ValueHolder<T>(global::StardewModdingAPI.IAs" +
+                    "setName name) :\r\n\t\tIValueHolder,\r\n\t\tIAssetValue<T> where T : class\r\n\t{\r\n\t\tprivat" +
+                    "e T? value;\r\n\t\tpublic T Value\r\n\t\t\t=> value ??= Helper.GameContent.Load<T>(name);" +
+                    "\r\n\r\n\t\tpublic void Invalidate()\r\n\t\t{\r\n\t\t\tHelper.GameContent.InvalidateCache(name)" +
+                    ";\r\n\t\t}\r\n\r\n\t\tpublic void Reset()\r\n\t\t{\r\n\t\t\tvalue = null;\r\n\t\t}\r\n\t}\r\n\r\n\tprivate abst" +
+                    "ract class Loader\r\n\t{\r\n\t\tpublic abstract object Load(global::System.Type dataTyp" +
+                    "e);\r\n\r\n\t\tpublic global::StardewModdingAPI.Events.AssetLoadPriority LoadPriority " +
+                    "{ get; init; }\r\n\r\n\t\tpublic sealed class FromMethod(global::System.Func<object> f" +
+                    "actory) : Loader\r\n\t\t{\r\n\t\t\tpublic override object Load(global::System.Type dataTy" +
+                    "pe)\r\n\t\t\t{\r\n\t\t\t\treturn factory();\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tpublic sealed class FromFile : " +
+                    "Loader\r\n\t\t{\r\n\t\t\tprivate readonly string file;\r\n\r\n\t\t\tpublic FromFile(string which" +
+                    ", global::StardewModdingAPI.IAssetName name)\r\n\t\t\t{\r\n\t\t\t\twhich = global::StardewM" +
+                    "oddingAPI.Utilities.PathUtilities.NormalizePath(which);\r\n\t\t\t\tfile = which;\r\n\t\t\t\t" +
+                    "if (assetsToReload.TryGetValue(which, out var names))\r\n\t\t\t\t\tnames.Add(name);\r\n\t\t" +
+                    "\t\telse\r\n\t\t\t\t\tassetsToReload[which] = [name];\r\n\t\t\t}\r\n\r\n\t\t\tpublic override object " +
+                    "Load(global::System.Type dataType)\r\n\t\t\t{\r\n\t\t\t\tif (dataType == typeof(global::Mic" +
+                    "rosoft.Xna.Framework.Graphics.Effect))\r\n\t\t\t\t\treturn LoadEffect(file);\r\n\r\n\t\t\t\tif " +
+                    "(dataType == typeof(global::StardewModdingAPI.IRawTextureData))\r\n\t\t\t\t\treturn Hel" +
+                    "per.ModContent.Load<global::StardewModdingAPI.IRawTextureData>(file);\r\n\r\n\t\t\t\tif " +
+                    "(dataType == typeof(global::Microsoft.Xna.Framework.Graphics.Texture2D))\r\n\t\t\t\t\tr" +
+                    "eturn Helper.ModContent.Load<global::Microsoft.Xna.Framework.Graphics.Texture2D>" +
+                    "(file);\r\n\r\n\t\t\t\tif (dataType == typeof(global::xTile.Map))\r\n\t\t\t\t\treturn Helper.Mo" +
+                    "dContent.Load<global::xTile.Map>(file);\r\n\r\n\t\t\t\tif (!rawFileCache.TryGetValue(fil" +
+                    "e, out var raw))\r\n\t\t\t\t\trawFileCache[file] = raw = Interpolate(Helper.ModContent." +
+                    "Load<global::Newtonsoft.Json.Linq.JToken>(file));\r\n\r\n\t\t\t\treturn raw.ToObject(dat" +
+                    "aType)!;\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n}\r\n");
             return this.GenerationEnvironment.ToString();
         }
     }

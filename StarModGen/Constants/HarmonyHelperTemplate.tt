@@ -16,6 +16,8 @@ public class HarmonyHelper(Harmony harmony, IMonitor monitor)
 {
 	private static readonly string[] patchTypeNames = ["prefix", "postfix", "transpiler", "finalizer"];
 	private const BindingFlags AnyDeclared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic;
+	private static readonly Queue<MethodInfo> missedPatchTargets = [];
+	private static bool loggingDebounce = false;
 
 	private MethodInfo[] targets = [];
 	private Type? targetType;
@@ -34,6 +36,18 @@ public class HarmonyHelper(Harmony harmony, IMonitor monitor)
 	///<summary>Beings patching a method of the given name on the current type.</summary>
 	public HarmonyHelper With(string name)
 		=> WithImpl(name, false);
+
+	/// <summary>Set the method to patch and use the current type.</summary>
+	/// <param name="name">Method name</param>
+	/// <param name="parameters">parameter types</param>
+	public HarmonyHelper With(string name, Type[] parameters)
+		=> WithParams(name, parameters);
+
+	/// <summary>Set the method to patch and  type to use.</summary>
+	/// <param name="name">Method name</param>
+	/// <param name="parameters">parameter types</param>
+	public HarmonyHelper With<T>(string name, Type[] parameters)
+		=> WithParams(name, parameters, typeof(T));
 
 	///<summary>Begins patching a property of the given name on the given type.</summary>
 	public HarmonyHelper WithProperty<T>(string name, bool getter)
@@ -66,6 +80,16 @@ public class HarmonyHelper(Harmony harmony, IMonitor monitor)
 	///<summary>Apply a method as a finalizer</summary>
 	public HarmonyHelper Finalizer(Delegate use)
 		=> PatchImpl(new(use.Method), 3);
+
+	private HarmonyHelper WithParams(string name, Type[] parameters, Type? target = null)
+	{
+		target ??= targetType;
+		if (target is null)
+			throw new InvalidOperationException("Must specify target type.");
+
+		var targ = target.GetMethod(name, AnyDeclared | BindingFlags.Instance | BindingFlags.Static, parameters);
+		targets = targ is null ? [] : [targ];
+	}
 
 	private HarmonyHelper WithImpl(string name, bool all, Type? target = null, Func<MethodInfo, bool>? predicate = null)
 	{
@@ -143,11 +167,38 @@ public class HarmonyHelper(Harmony harmony, IMonitor monitor)
 			}
 			catch (Exception e)
 			{
-				monitor.Log($"Failed to apply {patchTypeNames[type]} '{use.method}' to '{targets[i]}':\n{e}", LogLevel.Error);
+				monitor.Log($"Failed to apply {patchTypeNames[type]} '{use.method}' to '{targets[i]}'. More information in the log!", LogLevel.Error);
+				monitor.Trace($"Patcher error: {e}", LogLevel.Trace);
+				if (type is 2)
+					QueueMissedPatch(targets[i]);
 			}
 		}
 
 		return this;
+	}
+
+	private static void QueueMissedPatch(MethodInfo m)
+	{
+		missedPatchTargets.Enqueue(m);
+		if (!loggingDebounce)
+		{
+			DelayedAction.functionAfterDelay(LogMissedPatches, 1);
+			loggingDebounce = true;
+		}
+	}
+
+	private static void LogMissedPatches()
+	{
+		loggingDebounce = false;
+		while (missedPatchTargets.TryDequeue(out var missed))
+		{
+			var patches = Harmony.GetPatchInfo(missed).Transpilers
+				.Where(p => p.owner != MOD_ID)
+				.GroupBy(p => p.owner)
+				.Select(g => $"['{g.Key}': {string.Join(", ", g)}]");
+
+			LogTrace($"Transpiler for {missed.FullDescription()} failed. Possible patch conflicts:\n\t{string.Join("\n\t", patches)}");
+		}
 	}
 }
 

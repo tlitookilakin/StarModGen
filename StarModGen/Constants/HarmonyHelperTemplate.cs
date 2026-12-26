@@ -32,63 +32,86 @@ namespace StarModGen.Constants
                     "ic class HarmonyHelper(Harmony harmony, IMonitor monitor)\r\n{\r\n\tprivate static re" +
                     "adonly string[] patchTypeNames = [\"prefix\", \"postfix\", \"transpiler\", \"finalizer\"" +
                     "];\r\n\tprivate const BindingFlags AnyDeclared = BindingFlags.DeclaredOnly | Bindin" +
-                    "gFlags.Public | BindingFlags.NonPublic;\r\n\r\n\tprivate MethodInfo[] targets = [];\r\n" +
-                    "\tprivate Type? targetType;\r\n\r\n\t///<summary>The instance of harmony being used by" +
-                    " the helper.</summary>\r\n\tpublic Harmony Harmony => harmony;\r\n\t\r\n\t///<summary>Beg" +
-                    "ins patching a method of the given name on the given type.</summary>\r\n\tpublic Ha" +
-                    "rmonyHelper With(Type t, string name)\r\n\t\t=> WithImpl(name, false, t);\r\n\r\n\t///<su" +
-                    "mmary>Begins patching a method of the given name on the given type.</summary>\r\n\t" +
-                    "public HarmonyHelper With<T>(string name)\r\n\t\t=> WithImpl(name, false, typeof(T))" +
-                    ";\r\n\r\n\t///<summary>Beings patching a method of the given name on the current type" +
-                    ".</summary>\r\n\tpublic HarmonyHelper With(string name)\r\n\t\t=> WithImpl(name, false)" +
-                    ";\r\n\r\n\t///<summary>Begins patching a property of the given name on the given type" +
-                    ".</summary>\r\n\tpublic HarmonyHelper WithProperty<T>(string name, bool getter)\r\n\t\t" +
-                    "=> WithPropertyImpl(name, false, getter, typeof(T));\r\n\t\t\r\n\t///<summary>Beings pa" +
-                    "tching a property of the given name on the current type.</summary>\r\n\tpublic Harm" +
-                    "onyHelper WithProperty(string name, bool getter)\r\n\t\t=> WithPropertyImpl(name, fa" +
-                    "lse, getter);\r\n\t\t\r\n\t///<summary>Begins patching all methods with the given name " +
-                    "on the given type.</summary>\r\n\tpublic HarmonyHelper WithAll<T>(string name, Func" +
-                    "<MethodInfo, bool>? predicate = null)\r\n\t\t=> WithImpl(name, true, typeof(T), pred" +
-                    "icate);\r\n\t\t\r\n\t///<summary>Begins patching all methods with the given name on the" +
-                    " current type.</summary>\r\n\tpublic HarmonyHelper WithAll(string name, Func<Method" +
-                    "Info, bool>? predicate = null)\r\n\t\t=> WithImpl(name, true, null, predicate);\r\n\r\n\t" +
-                    "///<summary>Apply a method as a prefix.</summary>\r\n\tpublic HarmonyHelper Prefix(" +
-                    "Delegate use)\r\n\t\t=> PatchImpl(new(use.Method), 0);\r\n\r\n\t///<summary>Apply a metho" +
-                    "d as a postfix.</summary>\r\n\tpublic HarmonyHelper Postfix(Delegate use)\r\n\t\t=> Pat" +
-                    "chImpl(new(use.Method), 1);\r\n\r\n\t///<summary>Apply a method as a transpiler</summ" +
-                    "ary>\r\n\tpublic HarmonyHelper Transpiler(Delegate use)\r\n\t\t=> PatchImpl(new(use.Met" +
-                    "hod), 2);\r\n\r\n\t///<summary>Apply a method as a finalizer</summary>\r\n\tpublic Harmo" +
-                    "nyHelper Finalizer(Delegate use)\r\n\t\t=> PatchImpl(new(use.Method), 3);\r\n\r\n\tprivat" +
-                    "e HarmonyHelper WithImpl(string name, bool all, Type? target = null, Func<Method" +
-                    "Info, bool>? predicate = null)\r\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType = t" +
-                    "arget;\r\n\r\n\t\tif (targetType is null)\r\n\t\t\tthrow new InvalidOperationException(\"Mus" +
-                    "t specify target type.\");\r\n\r\n\t\tif (all)\r\n\t\t{\r\n\t\t\ttargets = targetType\r\n\t\t\t\t.GetM" +
-                    "ethods(AnyDeclared | BindingFlags.Static | BindingFlags.Instance)\r\n\t\t\t\t.Where(m " +
-                    "=> m.Name == name && (predicate is null || predicate(m)))\r\n\t\t\t\t.ToArray();\r\n\t\t}\r" +
-                    "\n\t\telse\r\n\t\t{\r\n\t\t\tvar m = targetType.GetMethod(name, AnyDeclared | BindingFlags.S" +
-                    "tatic | BindingFlags.Instance);\r\n\t\t\ttargets = m is null ? [] : [m];\r\n\t\t}\r\n\r\n\t\tif" +
-                    " (targets.Length is 0)\r\n\t\t\tmonitor.Log($\"No method with name \'{name}\' is declare" +
-                    "d by type \'{target}\'.\", LogLevel.Error);\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate Harmo" +
-                    "nyHelper WithPropertyImpl(string name, bool getter, bool all, Type? target = nul" +
-                    "l)\r\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType = target;\r\n\r\n\t\tif (targetType i" +
-                    "s null)\r\n\t\t\tthrow new InvalidOperationException(\"Must specify target type.\");\r\n\r" +
-                    "\n\t\tPropertyInfo[] targs;\r\n\r\n\t\tif (all)\r\n\t\t{\r\n\t\t\ttargs = targetType\r\n\t\t\t\t.GetProp" +
-                    "erties(AnyDeclared | BindingFlags.Static | BindingFlags.Instance)\r\n\t\t\t\t.Where(m " +
-                    "=> m.Name == name && ((!getter && m.CanWrite) || (getter && m.CanRead)))\r\n\t\t\t\t.T" +
-                    "oArray();\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tvar m = targetType.GetProperty(name, AnyDeclared" +
-                    " | BindingFlags.Static | BindingFlags.Instance);\r\n\t\t\ttargs = m is null ? [] : [m" +
-                    "];\r\n\t\t}\r\n\r\n\t\tMethodInfo[] targets = new MethodInfo[targs.Length];\r\n\t\tfor (int i " +
-                    "= 0; i < targs.Length; i++)\r\n\t\t\ttargets[i] = getter ? targs[i].GetMethod! : targ" +
-                    "s[i].SetMethod!;\r\n\r\n\t\tif (targets.Length is 0)\r\n\t\t\tmonitor.Log($\"No property wit" +
-                    "h name \'{name}\' is declared by type \'{target}\'.\", LogLevel.Error);\r\n\r\n\t\treturn t" +
-                    "his;\r\n\t}\r\n\r\n\tprivate HarmonyHelper PatchImpl(HarmonyMethod use, int type)\r\n\t{\r\n\t" +
-                    "\tHarmonyMethod?[] applies = new HarmonyMethod?[4];\r\n\t\tapplies[type] = use;\r\n\r\n\t\t" +
-                    "if (targetType is null)\r\n\t\t\tthrow new InvalidOperationException(\"Target type mus" +
-                    "t be specified before patching.\");\r\n\r\n\t\tfor (int i = 0; i < targets.Length; i++)" +
-                    "\r\n\t\t{\r\n\t\t\ttry\r\n\t\t\t{\r\n\t\t\t\tharmony.Patch(targets[i], applies[0], applies[1], appli" +
-                    "es[2], applies[3]);\r\n\t\t\t}\r\n\t\t\tcatch (Exception e)\r\n\t\t\t{\r\n\t\t\t\tmonitor.Log($\"Faile" +
-                    "d to apply {patchTypeNames[type]} \'{use.method}\' to \'{targets[i]}\':\\n{e}\", LogLe" +
-                    "vel.Error);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn this;\r\n\t}\r\n}\r\n\r\n");
+                    "gFlags.Public | BindingFlags.NonPublic;\r\n\tprivate static readonly Queue<MethodIn" +
+                    "fo> missedPatchTargets = [];\r\n\tprivate static bool loggingDebounce = false;\r\n\r\n\t" +
+                    "private MethodInfo[] targets = [];\r\n\tprivate Type? targetType;\r\n\r\n\t///<summary>T" +
+                    "he instance of harmony being used by the helper.</summary>\r\n\tpublic Harmony Harm" +
+                    "ony => harmony;\r\n\t\r\n\t///<summary>Begins patching a method of the given name on t" +
+                    "he given type.</summary>\r\n\tpublic HarmonyHelper With(Type t, string name)\r\n\t\t=> " +
+                    "WithImpl(name, false, t);\r\n\r\n\t///<summary>Begins patching a method of the given " +
+                    "name on the given type.</summary>\r\n\tpublic HarmonyHelper With<T>(string name)\r\n\t" +
+                    "\t=> WithImpl(name, false, typeof(T));\r\n\r\n\t///<summary>Beings patching a method o" +
+                    "f the given name on the current type.</summary>\r\n\tpublic HarmonyHelper With(stri" +
+                    "ng name)\r\n\t\t=> WithImpl(name, false);\r\n\r\n\t/// <summary>Set the method to patch a" +
+                    "nd use the current type.</summary>\r\n\t/// <param name=\"name\">Method name</param>\r" +
+                    "\n\t/// <param name=\"parameters\">parameter types</param>\r\n\tpublic HarmonyHelper Wi" +
+                    "th(string name, Type[] parameters)\r\n\t\t=> WithParams(name, parameters);\r\n\r\n\t/// <" +
+                    "summary>Set the method to patch and  type to use.</summary>\r\n\t/// <param name=\"n" +
+                    "ame\">Method name</param>\r\n\t/// <param name=\"parameters\">parameter types</param>\r" +
+                    "\n\tpublic HarmonyHelper With<T>(string name, Type[] parameters)\r\n\t\t=> WithParams(" +
+                    "name, parameters, typeof(T));\r\n\r\n\t///<summary>Begins patching a property of the " +
+                    "given name on the given type.</summary>\r\n\tpublic HarmonyHelper WithProperty<T>(s" +
+                    "tring name, bool getter)\r\n\t\t=> WithPropertyImpl(name, false, getter, typeof(T));" +
+                    "\r\n\t\t\r\n\t///<summary>Beings patching a property of the given name on the current t" +
+                    "ype.</summary>\r\n\tpublic HarmonyHelper WithProperty(string name, bool getter)\r\n\t\t" +
+                    "=> WithPropertyImpl(name, false, getter);\r\n\t\t\r\n\t///<summary>Begins patching all " +
+                    "methods with the given name on the given type.</summary>\r\n\tpublic HarmonyHelper " +
+                    "WithAll<T>(string name, Func<MethodInfo, bool>? predicate = null)\r\n\t\t=> WithImpl" +
+                    "(name, true, typeof(T), predicate);\r\n\t\t\r\n\t///<summary>Begins patching all method" +
+                    "s with the given name on the current type.</summary>\r\n\tpublic HarmonyHelper With" +
+                    "All(string name, Func<MethodInfo, bool>? predicate = null)\r\n\t\t=> WithImpl(name, " +
+                    "true, null, predicate);\r\n\r\n\t///<summary>Apply a method as a prefix.</summary>\r\n\t" +
+                    "public HarmonyHelper Prefix(Delegate use)\r\n\t\t=> PatchImpl(new(use.Method), 0);\r\n" +
+                    "\r\n\t///<summary>Apply a method as a postfix.</summary>\r\n\tpublic HarmonyHelper Pos" +
+                    "tfix(Delegate use)\r\n\t\t=> PatchImpl(new(use.Method), 1);\r\n\r\n\t///<summary>Apply a " +
+                    "method as a transpiler</summary>\r\n\tpublic HarmonyHelper Transpiler(Delegate use)" +
+                    "\r\n\t\t=> PatchImpl(new(use.Method), 2);\r\n\r\n\t///<summary>Apply a method as a finali" +
+                    "zer</summary>\r\n\tpublic HarmonyHelper Finalizer(Delegate use)\r\n\t\t=> PatchImpl(new" +
+                    "(use.Method), 3);\r\n\r\n\tprivate HarmonyHelper WithParams(string name, Type[] param" +
+                    "eters, Type? target = null)\r\n\t{\r\n\t\ttarget ??= targetType;\r\n\t\tif (target is null)" +
+                    "\r\n\t\t\tthrow new InvalidOperationException(\"Must specify target type.\");\r\n\r\n\t\tvar " +
+                    "targ = target.GetMethod(name, AnyDeclared | BindingFlags.Instance | BindingFlags" +
+                    ".Static, parameters);\r\n\t\ttargets = targ is null ? [] : [targ];\r\n\t}\r\n\r\n\tprivate H" +
+                    "armonyHelper WithImpl(string name, bool all, Type? target = null, Func<MethodInf" +
+                    "o, bool>? predicate = null)\r\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType = targ" +
+                    "et;\r\n\r\n\t\tif (targetType is null)\r\n\t\t\tthrow new InvalidOperationException(\"Must s" +
+                    "pecify target type.\");\r\n\r\n\t\tif (all)\r\n\t\t{\r\n\t\t\ttargets = targetType\r\n\t\t\t\t.GetMeth" +
+                    "ods(AnyDeclared | BindingFlags.Static | BindingFlags.Instance)\r\n\t\t\t\t.Where(m => " +
+                    "m.Name == name && (predicate is null || predicate(m)))\r\n\t\t\t\t.ToArray();\r\n\t\t}\r\n\t\t" +
+                    "else\r\n\t\t{\r\n\t\t\tvar m = targetType.GetMethod(name, AnyDeclared | BindingFlags.Stat" +
+                    "ic | BindingFlags.Instance);\r\n\t\t\ttargets = m is null ? [] : [m];\r\n\t\t}\r\n\r\n\t\tif (t" +
+                    "argets.Length is 0)\r\n\t\t\tmonitor.Log($\"No method with name \'{name}\' is declared b" +
+                    "y type \'{target}\'.\", LogLevel.Error);\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate HarmonyH" +
+                    "elper WithPropertyImpl(string name, bool getter, bool all, Type? target = null)\r" +
+                    "\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType = target;\r\n\r\n\t\tif (targetType is n" +
+                    "ull)\r\n\t\t\tthrow new InvalidOperationException(\"Must specify target type.\");\r\n\r\n\t\t" +
+                    "PropertyInfo[] targs;\r\n\r\n\t\tif (all)\r\n\t\t{\r\n\t\t\ttargs = targetType\r\n\t\t\t\t.GetPropert" +
+                    "ies(AnyDeclared | BindingFlags.Static | BindingFlags.Instance)\r\n\t\t\t\t.Where(m => " +
+                    "m.Name == name && ((!getter && m.CanWrite) || (getter && m.CanRead)))\r\n\t\t\t\t.ToAr" +
+                    "ray();\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tvar m = targetType.GetProperty(name, AnyDeclared | " +
+                    "BindingFlags.Static | BindingFlags.Instance);\r\n\t\t\ttargs = m is null ? [] : [m];\r" +
+                    "\n\t\t}\r\n\r\n\t\tMethodInfo[] targets = new MethodInfo[targs.Length];\r\n\t\tfor (int i = 0" +
+                    "; i < targs.Length; i++)\r\n\t\t\ttargets[i] = getter ? targs[i].GetMethod! : targs[i" +
+                    "].SetMethod!;\r\n\r\n\t\tif (targets.Length is 0)\r\n\t\t\tmonitor.Log($\"No property with n" +
+                    "ame \'{name}\' is declared by type \'{target}\'.\", LogLevel.Error);\r\n\r\n\t\treturn this" +
+                    ";\r\n\t}\r\n\r\n\tprivate HarmonyHelper PatchImpl(HarmonyMethod use, int type)\r\n\t{\r\n\t\tHa" +
+                    "rmonyMethod?[] applies = new HarmonyMethod?[4];\r\n\t\tapplies[type] = use;\r\n\r\n\t\tif " +
+                    "(targetType is null)\r\n\t\t\tthrow new InvalidOperationException(\"Target type must b" +
+                    "e specified before patching.\");\r\n\r\n\t\tfor (int i = 0; i < targets.Length; i++)\r\n\t" +
+                    "\t{\r\n\t\t\ttry\r\n\t\t\t{\r\n\t\t\t\tharmony.Patch(targets[i], applies[0], applies[1], applies[" +
+                    "2], applies[3]);\r\n\t\t\t}\r\n\t\t\tcatch (Exception e)\r\n\t\t\t{\r\n\t\t\t\tmonitor.Log($\"Failed t" +
+                    "o apply {patchTypeNames[type]} \'{use.method}\' to \'{targets[i]}\'. More informatio" +
+                    "n in the log!\", LogLevel.Error);\r\n\t\t\t\tmonitor.Trace($\"Patcher error: {e}\", LogLe" +
+                    "vel.Trace);\r\n\t\t\t\tif (type is 2)\r\n\t\t\t\t\tQueueMissedPatch(targets[i]);\r\n\t\t\t}\r\n\t\t}\r\n" +
+                    "\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate static void QueueMissedPatch(MethodInfo m)\r\n\t{\r" +
+                    "\n\t\tmissedPatchTargets.Enqueue(m);\r\n\t\tif (!loggingDebounce)\r\n\t\t{\r\n\t\t\tDelayedActio" +
+                    "n.functionAfterDelay(LogMissedPatches, 1);\r\n\t\t\tloggingDebounce = true;\r\n\t\t}\r\n\t}\r" +
+                    "\n\r\n\tprivate static void LogMissedPatches()\r\n\t{\r\n\t\tloggingDebounce = false;\r\n\t\twh" +
+                    "ile (missedPatchTargets.TryDequeue(out var missed))\r\n\t\t{\r\n\t\t\tvar patches = Harmo" +
+                    "ny.GetPatchInfo(missed).Transpilers\r\n\t\t\t\t.Where(p => p.owner != MOD_ID)\r\n\t\t\t\t.Gr" +
+                    "oupBy(p => p.owner)\r\n\t\t\t\t.Select(g => $\"[\'{g.Key}\': {string.Join(\", \", g)}]\");\r\n" +
+                    "\r\n\t\t\tLogTrace($\"Transpiler for {missed.FullDescription()} failed. Possible patch" +
+                    " conflicts:\\n\\t{string.Join(\"\\n\\t\", patches)}\");\r\n\t\t}\r\n\t}\r\n}\r\n\r\n");
             return this.GenerationEnvironment.ToString();
         }
     }

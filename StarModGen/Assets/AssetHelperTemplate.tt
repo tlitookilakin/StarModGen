@@ -183,9 +183,9 @@ public static partial class AssetHelper
 		return raw;
 	}
 
-	private static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect(string file, global::System.Reflection.Assembly? asm = null)
+	public static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect(string file)
 	{
-		asm ??= global::System.Reflection.Assembly.GetExecutingAssembly();
+		var asm = global::System.Reflection.Assembly.GetExecutingAssembly();
 		var asmName = asm.GetName().Name;
 
 		using global::System.IO.Stream stream =
