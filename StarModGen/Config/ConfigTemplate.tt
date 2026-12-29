@@ -48,7 +48,7 @@ partial class <#= Type.Name #>
 				v => <#= option.Property.Name #> = global::System.Enum.TryParse<<#= option.Property.TypeArg #>>(v, true, out var p) ? p : <#= option.Property.Name #>,
 				() => i18n.Get("config.<#= option.Property.Name #>.name"), 
 				() => i18n.Get("config.<#= option.Property.Name #>.desc"),
-				Enum.GetNames<<#= option.Property.TypeArg #>>(), 
+				global::System.Enum.GetNames<<#= option.Property.TypeArg #>>(), 
 				s => i18n.Get($"config.<#= option.EnumTypeName #>.{s}"),
 			<# } else { #>Manifest, 
 				() => <#= option.Property.Name #>, 

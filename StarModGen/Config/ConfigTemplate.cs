@@ -98,7 +98,7 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
             this.Write(".name\"), \r\n\t\t\t\t() => i18n.Get(\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(".desc\"),\r\n\t\t\t\tEnum.GetNames<");
+            this.Write(".desc\"),\r\n\t\t\t\tglobal::System.Enum.GetNames<");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.TypeArg));
             this.Write(">(), \r\n\t\t\t\ts => i18n.Get($\"config.");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.EnumTypeName));

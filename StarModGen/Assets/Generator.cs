@@ -190,7 +190,7 @@ public class Generator : IIncrementalGenerator
 		if (ctx.Attributes[0].ConstructorArguments is not [var asset, ..] args)
 			return null;
 
-		var file = args.Length > 1 ? args[1].ToCSharpString() : "null";
+		var file = args.Length > 1 ? args[1].ToCSharpString() : null;
 		var name = asset.ToCSharpString();
 		string? priority = GetPriorityAttribute(prop.GetAttributes());
 
