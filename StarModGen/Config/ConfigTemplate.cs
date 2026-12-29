@@ -90,7 +90,7 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
             this.Write(".ToString(), \r\n\t\t\t\tv => ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));
-            this.Write(" = Enum.TryParse<");
+            this.Write(" = global::System.Enum.TryParse<");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.TypeArg));
             this.Write(">(v, true, out var p) ? p : ");
             this.Write(this.ToStringHelper.ToStringWithCulture(option.Property.Name));

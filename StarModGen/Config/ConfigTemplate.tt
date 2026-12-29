@@ -45,7 +45,7 @@ partial class <#= Type.Name #>
 			} 
 			if (option.ValueType is ConfigValueType.Enum) { #>Manifest, 
 				() => <#= option.Property.Name #>.ToString(), 
-				v => <#= option.Property.Name #> = Enum.TryParse<<#= option.Property.TypeArg #>>(v, true, out var p) ? p : <#= option.Property.Name #>,
+				v => <#= option.Property.Name #> = global::System.Enum.TryParse<<#= option.Property.TypeArg #>>(v, true, out var p) ? p : <#= option.Property.Name #>,
 				() => i18n.Get("config.<#= option.Property.Name #>.name"), 
 				() => i18n.Get("config.<#= option.Property.Name #>.desc"),
 				Enum.GetNames<<#= option.Property.TypeArg #>>(), 

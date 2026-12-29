@@ -49,8 +49,18 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 	/// <summary>Set the method to patch and  type to use.</summary>
 	/// <param name="name">Method name</param>
 	/// <param name="parameters">parameter types</param>
+	public HarmonyHelper With(global::System.Type t, string name, global::System.Type[] parameters)
+		=> WithParams(name, parameters, t);
+
+	/// <summary>Set the method to patch and  type to use.</summary>
+	/// <param name="name">Method name</param>
+	/// <param name="parameters">parameter types</param>
 	public HarmonyHelper With<T>(string name, global::System.Type[] parameters)
 		=> WithParams(name, parameters, typeof(T));
+
+	///<summary>Begins patching a property of the given name on the given type.</summary>
+	public HarmonyHelper WithProperty(global::System.Type t, string name, bool getter)
+		=> WithPropertyImpl(name, false, getter, t);
 
 	///<summary>Begins patching a property of the given name on the given type.</summary>
 	public HarmonyHelper WithProperty<T>(string name, bool getter)
@@ -59,6 +69,10 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 	///<summary>Beings patching a property of the given name on the current type.</summary>
 	public HarmonyHelper WithProperty(string name, bool getter)
 		=> WithPropertyImpl(name, false, getter);
+		
+	///<summary>Begins patching all methods with the given name on the given type.</summary>
+	public HarmonyHelper WithAll(global::System.Type t, string name, global::System.Func<global::System.Reflection.MethodInfo, bool>? predicate = null)
+		=> WithImpl(name, true, t, predicate);
 		
 	///<summary>Begins patching all methods with the given name on the given type.</summary>
 	public HarmonyHelper WithAll<T>(string name, global::System.Func<global::System.Reflection.MethodInfo, bool>? predicate = null)
@@ -88,7 +102,7 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 	{
 		target ??= targetType;
 		if (target is null)
-			throw new InvalidOperationException("Must specify target type.");
+			throw new global::System.InvalidOperationException("Must specify target type.");
 
 		var targ = target.GetMethod(name, AnyDeclared | global::System.Reflection.BindingFlags.Instance | global::System.Reflection.BindingFlags.Static, parameters);
 		targets = targ is null ? [] : [targ];
@@ -170,7 +184,7 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 			{
 				harmony.Patch(targets[i], applies[0], applies[1], applies[2], applies[3]);
 			}
-			catch (Exception e)
+			catch (global::System.Exception e)
 			{
 				monitor.Log($"Failed to apply {patchTypeNames[type]} '{use.method}' to '{targets[i]}'. More information in the log!", global::StardewModdingAPI.LogLevel.Error);
 				monitor.Log($"Patcher error: {e}", global::StardewModdingAPI.LogLevel.Trace);

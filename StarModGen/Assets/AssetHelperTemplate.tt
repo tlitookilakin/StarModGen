@@ -4,6 +4,7 @@
 #nullable enable
 
 using Newtonsoft.Json.Linq;
+using global::System.Linq;
 
 namespace <#= Root #>StarModGen;
 
