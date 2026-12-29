@@ -29,7 +29,7 @@ partial class <#= Type.Name #>
 			var i18n = Helper.Translation;
 
 			gmcm.Register(Manifest, DoReset, DoApply, false);
-			Registering(gmcm);
+			Registering(gmcm, Manifest, Helper);
 
 			<# foreach (var page in Pages) {
 			if (page.Key is null) { #>gmcm.AddPage(Manifest, "");
@@ -71,7 +71,7 @@ partial class <#= Type.Name #>
 			#>gmcm.AddPageLink(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"), () => i18n.Get("config.page" + <#= page.Key #> + ".desc"));
 			<# }} #>
 
-			Registered(gmcm);
+			Registered(gmcm, Manifest, Helper);
 		}
 
 		void DoApply()

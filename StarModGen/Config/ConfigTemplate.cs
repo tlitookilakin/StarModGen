@@ -54,7 +54,7 @@ namespace StarModGen.Config
 			var i18n = Helper.Translation;
 
 			gmcm.Register(Manifest, DoReset, DoApply, false);
-			Registering(gmcm);
+			Registering(gmcm, Manifest, Helper);
 
 			");
  foreach (var page in Pages) {
@@ -150,7 +150,8 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(" + \".desc\"));\r\n\t\t\t");
  }} 
-            this.Write("\r\n\t\t\tRegistered(gmcm);\r\n\t\t}\r\n\r\n\t\tvoid DoApply()\r\n\t\t{\r\n\t\t\tHelper.WriteConfig<");
+            this.Write("\r\n\t\t\tRegistered(gmcm, Manifest, Helper);\r\n\t\t}\r\n\r\n\t\tvoid DoApply()\r\n\t\t{\r\n\t\t\tHelper" +
+                    ".WriteConfig<");
             this.Write(this.ToStringHelper.ToStringWithCulture(Type.Name));
             this.Write(">(this);\r\n\t\t\tApplied();\r\n\t\t}\r\n\r\n\t\tvoid DoReset()\r\n\t\t{\r\n\t\t\t");
  foreach (var p in Pages) { foreach (var option in p) 

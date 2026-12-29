@@ -43,9 +43,9 @@ namespace StarModGen.Config
 
 	partial void Reset();
 
-	partial void Registering(IGenericModConfigMenuApi api);
+	partial void Registering(IGenericModConfigMenuApi api, global::StardewModdingAPI.IManifest manifest, global::StardewModdingAPI.IModHelper helper);
 
-	partial void Registered(IGenericModConfigMenuApi api);
+	partial void Registered(IGenericModConfigMenuApi api, global::StardewModdingAPI.IManifest manifest, global::StardewModdingAPI.IModHelper helper);
 }");
             return this.GenerationEnvironment.ToString();
         }
