@@ -62,57 +62,53 @@ namespace StarModGen.Constants
                     " string name, bool getter)\r\n\t\t=> WithPropertyImpl(name, false, getter, t);\r\n\r\n\t/" +
                     "//<summary>Begins patching a property of the given name on the given type.</summ" +
                     "ary>\r\n\tpublic HarmonyHelper WithProperty<T>(string name, bool getter)\r\n\t\t=> With" +
-                    "PropertyImpl(name, false, getter, typeof(T));\r\n\t\t\r\n\t///<summary>Beings patching " +
-                    "a property of the given name on the current type.</summary>\r\n\tpublic HarmonyHelp" +
-                    "er WithProperty(string name, bool getter)\r\n\t\t=> WithPropertyImpl(name, false, ge" +
-                    "tter);\r\n\t\t\r\n\t///<summary>Begins patching all methods with the given name on the " +
-                    "given type.</summary>\r\n\tpublic HarmonyHelper WithAll(global::System.Type t, stri" +
-                    "ng name, global::System.Func<global::System.Reflection.MethodInfo, bool>? predic" +
-                    "ate = null)\r\n\t\t=> WithImpl(name, true, t, predicate);\r\n\t\t\r\n\t///<summary>Begins p" +
-                    "atching all methods with the given name on the given type.</summary>\r\n\tpublic Ha" +
-                    "rmonyHelper WithAll<T>(string name, global::System.Func<global::System.Reflectio" +
-                    "n.MethodInfo, bool>? predicate = null)\r\n\t\t=> WithImpl(name, true, typeof(T), pre" +
-                    "dicate);\r\n\t\t\r\n\t///<summary>Begins patching all methods with the given name on th" +
-                    "e current type.</summary>\r\n\tpublic HarmonyHelper WithAll(string name, global::Sy" +
-                    "stem.Func<global::System.Reflection.MethodInfo, bool>? predicate = null)\r\n\t\t=> W" +
-                    "ithImpl(name, true, null, predicate);\r\n\r\n\t///<summary>Apply a method as a prefix" +
-                    ".</summary>\r\n\tpublic HarmonyHelper Prefix(global::System.Delegate use)\r\n\t\t=> Pat" +
-                    "chImpl(new(use.Method), 0);\r\n\r\n\t///<summary>Apply a method as a postfix.</summar" +
-                    "y>\r\n\tpublic HarmonyHelper Postfix(global::System.Delegate use)\r\n\t\t=> PatchImpl(n" +
-                    "ew(use.Method), 1);\r\n\r\n\t///<summary>Apply a method as a transpiler</summary>\r\n\tp" +
-                    "ublic HarmonyHelper Transpiler(global::System.Delegate use)\r\n\t\t=> PatchImpl(new(" +
-                    "use.Method), 2);\r\n\r\n\t///<summary>Apply a method as a finalizer</summary>\r\n\tpubli" +
-                    "c HarmonyHelper Finalizer(global::System.Delegate use)\r\n\t\t=> PatchImpl(new(use.M" +
-                    "ethod), 3);\r\n\r\n\tprivate HarmonyHelper WithParams(string name, global::System.Typ" +
-                    "e[] parameters, global::System.Type? target = null)\r\n\t{\r\n\t\ttarget ??= targetType" +
-                    ";\r\n\t\tif (target is null)\r\n\t\t\tthrow new global::System.InvalidOperationException(" +
-                    "\"Must specify target type.\");\r\n\r\n\t\tvar targ = target.GetMethod(name, AnyDeclared" +
-                    " | global::System.Reflection.BindingFlags.Instance | global::System.Reflection.B" +
-                    "indingFlags.Static, parameters);\r\n\t\ttargets = targ is null ? [] : [targ];\r\n\r\n\t\tr" +
-                    "eturn this;\r\n\t}\r\n\r\n\tprivate HarmonyHelper WithImpl(string name, bool all, global" +
-                    "::System.Type? target = null, global::System.Func<global::System.Reflection.Meth" +
-                    "odInfo, bool>? predicate = null)\r\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType =" +
-                    " target;\r\n\r\n\t\tif (targetType is null)\r\n\t\t\tthrow new global::System.InvalidOperat" +
-                    "ionException(\"Must specify target type.\");\r\n\r\n\t\tif (all)\r\n\t\t{\r\n\t\t\ttargets = targ" +
-                    "etType\r\n\t\t\t\t.GetMethods(AnyDeclared | global::System.Reflection.BindingFlags.Sta" +
-                    "tic | global::System.Reflection.BindingFlags.Instance)\r\n\t\t\t\t.Where(m => m.Name =" +
-                    "= name && (predicate is null || predicate(m)))\r\n\t\t\t\t.ToArray();\r\n\t\t}\r\n\t\telse\r\n\t\t" +
-                    "{\r\n\t\t\tvar m = targetType.GetMethod(name, AnyDeclared | global::System.Reflection" +
-                    ".BindingFlags.Static | global::System.Reflection.BindingFlags.Instance);\r\n\t\t\ttar" +
-                    "gets = m is null ? [] : [m];\r\n\t\t}\r\n\r\n\t\tif (targets.Length is 0)\r\n\t\t\tmonitor.Log(" +
-                    "$\"No method with name \'{name}\' is declared by type \'{target}\'.\", global::Stardew" +
-                    "ModdingAPI.LogLevel.Error);\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate HarmonyHelper With" +
-                    "PropertyImpl(string name, bool getter, bool all, global::System.Type? target = n" +
-                    "ull)\r\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType = target;\r\n\r\n\t\tif (targetType" +
-                    " is null)\r\n\t\t\tthrow new global::System.InvalidOperationException(\"Must specify t" +
-                    "arget type.\");\r\n\r\n\t\tglobal::System.Reflection.PropertyInfo[] targs;\r\n\r\n\t\tif (all" +
-                    ")\r\n\t\t{\r\n\t\t\ttargs = targetType\r\n\t\t\t\t.GetProperties(AnyDeclared | global::System.R" +
-                    "eflection.BindingFlags.Static | global::System.Reflection.BindingFlags.Instance)" +
-                    "\r\n\t\t\t\t.Where(m => m.Name == name && ((!getter && m.CanWrite) || (getter && m.Can" +
-                    "Read)))\r\n\t\t\t\t.ToArray();\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tvar m = targetType.GetProperty(na" +
-                    "me, AnyDeclared | global::System.Reflection.BindingFlags.Static | global::System" +
-                    ".Reflection.BindingFlags.Instance);\r\n\t\t\ttargs = m is null ? [] : [m];\r\n\t\t}\r\n\r\n\t\t" +
-                    "global::System.Reflection.MethodInfo[] targets = new global::System.Reflection.M" +
+                    "PropertyImpl(name, getter, typeof(T));\r\n\t\t\r\n\t///<summary>Beings patching a prope" +
+                    "rty of the given name on the current type.</summary>\r\n\tpublic HarmonyHelper With" +
+                    "Property(string name, bool getter)\r\n\t\t=> WithPropertyImpl(name, getter);\r\n\t\t\r\n\t/" +
+                    "//<summary>Begins patching all methods with the given name on the given type.</s" +
+                    "ummary>\r\n\tpublic HarmonyHelper WithAll(global::System.Type t, string name, globa" +
+                    "l::System.Func<global::System.Reflection.MethodInfo, bool>? predicate = null)\r\n\t" +
+                    "\t=> WithImpl(name, true, t, predicate);\r\n\t\t\r\n\t///<summary>Begins patching all me" +
+                    "thods with the given name on the given type.</summary>\r\n\tpublic HarmonyHelper Wi" +
+                    "thAll<T>(string name, global::System.Func<global::System.Reflection.MethodInfo, " +
+                    "bool>? predicate = null)\r\n\t\t=> WithImpl(name, true, typeof(T), predicate);\r\n\t\t\r\n" +
+                    "\t///<summary>Begins patching all methods with the given name on the current type" +
+                    ".</summary>\r\n\tpublic HarmonyHelper WithAll(string name, global::System.Func<glob" +
+                    "al::System.Reflection.MethodInfo, bool>? predicate = null)\r\n\t\t=> WithImpl(name, " +
+                    "true, null, predicate);\r\n\r\n\t///<summary>Apply a method as a prefix.</summary>\r\n\t" +
+                    "public HarmonyHelper Prefix(global::System.Delegate use)\r\n\t\t=> PatchImpl(new(use" +
+                    ".Method), 0);\r\n\r\n\t///<summary>Apply a method as a postfix.</summary>\r\n\tpublic Ha" +
+                    "rmonyHelper Postfix(global::System.Delegate use)\r\n\t\t=> PatchImpl(new(use.Method)" +
+                    ", 1);\r\n\r\n\t///<summary>Apply a method as a transpiler</summary>\r\n\tpublic HarmonyH" +
+                    "elper Transpiler(global::System.Delegate use)\r\n\t\t=> PatchImpl(new(use.Method), 2" +
+                    ");\r\n\r\n\t///<summary>Apply a method as a finalizer</summary>\r\n\tpublic HarmonyHelpe" +
+                    "r Finalizer(global::System.Delegate use)\r\n\t\t=> PatchImpl(new(use.Method), 3);\r\n\r" +
+                    "\n\tprivate HarmonyHelper WithParams(string name, global::System.Type[] parameters" +
+                    ", global::System.Type? target = null)\r\n\t{\r\n\t\ttarget ??= targetType;\r\n\t\tif (targe" +
+                    "t is null)\r\n\t\t\tthrow new global::System.InvalidOperationException(\"Must specify " +
+                    "target type.\");\r\n\r\n\t\tvar targ = target.GetMethod(name, AnyDeclared | global::Sys" +
+                    "tem.Reflection.BindingFlags.Instance | global::System.Reflection.BindingFlags.St" +
+                    "atic, parameters);\r\n\t\ttargets = targ is null ? [] : [targ];\r\n\r\n\t\treturn this;\r\n\t" +
+                    "}\r\n\r\n\tprivate HarmonyHelper WithImpl(string name, bool all, global::System.Type?" +
+                    " target = null, global::System.Func<global::System.Reflection.MethodInfo, bool>?" +
+                    " predicate = null)\r\n\t{\r\n\t\tif (target is not null)\r\n\t\t\ttargetType = target;\r\n\r\n\t\t" +
+                    "if (targetType is null)\r\n\t\t\tthrow new global::System.InvalidOperationException(\"" +
+                    "Must specify target type.\");\r\n\r\n\t\tif (all)\r\n\t\t{\r\n\t\t\ttargets = targetType\r\n\t\t\t\t.G" +
+                    "etMethods(AnyDeclared | global::System.Reflection.BindingFlags.Static | global::" +
+                    "System.Reflection.BindingFlags.Instance)\r\n\t\t\t\t.Where(m => m.Name == name && (pre" +
+                    "dicate is null || predicate(m)))\r\n\t\t\t\t.ToArray();\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tvar m = " +
+                    "targetType.GetMethod(name, AnyDeclared | global::System.Reflection.BindingFlags." +
+                    "Static | global::System.Reflection.BindingFlags.Instance);\r\n\t\t\ttargets = m is nu" +
+                    "ll ? [] : [m];\r\n\t\t}\r\n\r\n\t\tif (targets.Length is 0)\r\n\t\t\tmonitor.Log($\"No method wi" +
+                    "th name \'{name}\' is declared by type \'{target}\'.\", global::StardewModdingAPI.Log" +
+                    "Level.Error);\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate HarmonyHelper WithPropertyImpl(s" +
+                    "tring name, bool getter, global::System.Type? target = null)\r\n\t{\r\n\t\tif (target i" +
+                    "s not null)\r\n\t\t\ttargetType = target;\r\n\r\n\t\tif (targetType is null)\r\n\t\t\tthrow new " +
+                    "global::System.InvalidOperationException(\"Must specify target type.\");\r\n\r\n\t\tvar " +
+                    "m = targetType.GetProperty(name, AnyDeclared | global::System.Reflection.Binding" +
+                    "Flags.Static | global::System.Reflection.BindingFlags.Instance);\r\n\t\tglobal::Syst" +
+                    "em.Reflection.PropertyInfo[] targs = m is null || (!getter && !m.CanWrite) || (g" +
+                    "etter && !m.CanRead)) ? [] : [m];\r\n\r\n\t\ttargets = new global::System.Reflection.M" +
                     "ethodInfo[targs.Length];\r\n\t\tfor (int i = 0; i < targs.Length; i++)\r\n\t\t\ttargets[i" +
                     "] = getter ? targs[i].GetMethod! : targs[i].SetMethod!;\r\n\r\n\t\tif (targets.Length " +
                     "is 0)\r\n\t\t\tmonitor.Log($\"No property with name \'{name}\' is declared by type \'{tar" +

@@ -64,11 +64,11 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 
 	///<summary>Begins patching a property of the given name on the given type.</summary>
 	public HarmonyHelper WithProperty<T>(string name, bool getter)
-		=> WithPropertyImpl(name, false, getter, typeof(T));
+		=> WithPropertyImpl(name, getter, typeof(T));
 		
 	///<summary>Beings patching a property of the given name on the current type.</summary>
 	public HarmonyHelper WithProperty(string name, bool getter)
-		=> WithPropertyImpl(name, false, getter);
+		=> WithPropertyImpl(name, getter);
 		
 	///<summary>Begins patching all methods with the given name on the given type.</summary>
 	public HarmonyHelper WithAll(global::System.Type t, string name, global::System.Func<global::System.Reflection.MethodInfo, bool>? predicate = null)
@@ -137,7 +137,7 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 		return this;
 	}
 
-	private HarmonyHelper WithPropertyImpl(string name, bool getter, bool all, global::System.Type? target = null)
+	private HarmonyHelper WithPropertyImpl(string name, bool getter, global::System.Type? target = null)
 	{
 		if (target is not null)
 			targetType = target;
@@ -145,22 +145,10 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 		if (targetType is null)
 			throw new global::System.InvalidOperationException("Must specify target type.");
 
-		global::System.Reflection.PropertyInfo[] targs;
+		var m = targetType.GetProperty(name, AnyDeclared | global::System.Reflection.BindingFlags.Static | global::System.Reflection.BindingFlags.Instance);
+		global::System.Reflection.PropertyInfo[] targs = m is null || (!getter && !m.CanWrite) || (getter && !m.CanRead)) ? [] : [m];
 
-		if (all)
-		{
-			targs = targetType
-				.GetProperties(AnyDeclared | global::System.Reflection.BindingFlags.Static | global::System.Reflection.BindingFlags.Instance)
-				.Where(m => m.Name == name && ((!getter && m.CanWrite) || (getter && m.CanRead)))
-				.ToArray();
-		}
-		else
-		{
-			var m = targetType.GetProperty(name, AnyDeclared | global::System.Reflection.BindingFlags.Static | global::System.Reflection.BindingFlags.Instance);
-			targs = m is null ? [] : [m];
-		}
-
-		global::System.Reflection.MethodInfo[] targets = new global::System.Reflection.MethodInfo[targs.Length];
+		targets = new global::System.Reflection.MethodInfo[targs.Length];
 		for (int i = 0; i < targs.Length; i++)
 			targets[i] = getter ? targs[i].GetMethod! : targs[i].SetMethod!;
 
