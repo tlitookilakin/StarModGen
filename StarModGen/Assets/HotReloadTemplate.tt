@@ -75,7 +75,7 @@ internal static class HotReload
 		global::System.IO.Directory.CreateDirectory(global::System.IO.Path.GetDirectoryName(target) ?? "");
 		global::StardewValley.DelayedAction.functionAfterDelay(() =>
 	{
-		global::System.IO.File.Copy(file, target, true);
+		global::System.IO.File.Copy(e.FullPath, target, true);
 		FileChanged?.Invoke(e, new(local, target));
 	}, 1);
 	}

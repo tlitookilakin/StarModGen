@@ -30,10 +30,6 @@
 		<UpToDateCheckInput Include="@(Shaders)" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(Configuration)' != 'Debug'" >
-		<EmbeddedResource Include="assets/**/*.mgfx" />
-	</ItemGroup>
-
 	<PropertyGroup Condition="'$(Configuration)' != 'Debug'" >
 		<IgnoreModFilePatterns>$(IgnoreModFilePatterns),\.mgfx$</IgnoreModFilePatterns>
 	</PropertyGroup>
@@ -44,6 +40,10 @@
 			ConsoleToMsBuild="true"
 			ContinueOnError="$(_ShaderErrorMode)"
 		/>
+	</Target>
+
+	<Target Name="EmbedShaders" BeforeTargets="PrepareResources" DependsOnTargets="CompileShaders"  Condition="'$(Configuration)' != 'Debug'">
+		<EmbeddedResource Include="assets/**/*.mgfx" />
 	</Target>
 
 	<Target Name="CleanShaders" AfterTargets="Clean">

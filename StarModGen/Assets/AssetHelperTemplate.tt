@@ -119,6 +119,8 @@ public static partial class AssetHelper
 		from = global::StardewModdingAPI.Utilities.PathUtilities.NormalizePath(from);
 		if (assetsToReload.TryGetValue(from, out var assets))
 			assets.Add(toName);
+		else
+			assetsToReload[from] = [toName];
 
 		return includeMethod.CreateDelegate<global::System.Action<global::StardewModdingAPI.IAssetData>>(from);
 	}
@@ -149,7 +151,7 @@ public static partial class AssetHelper
 		else if (asset.Data is global::System.Collections.IDictionary toDict && parsed is global::System.Collections.IDictionary fromDict)
 		{
 			foreach (var key in fromDict.Keys)
-				toDict.Add(key, fromDict[key]);
+				toDict[key] = fromDict[key];
 		}
 		else
 		{
@@ -169,9 +171,14 @@ public static partial class AssetHelper
 
 			case global::Newtonsoft.Json.Linq.JTokenType.Object:
 				var obj = (global::Newtonsoft.Json.Linq.JObject)raw;
-				foreach (var (key, value) in obj)
-					if (key != null && value != null)
+				foreach (var item in obj.Properties().ToList())
+				{
+					if (item is { Name: string key, Value: JToken value})
+					{
+						obj.Remove(key);
 						obj[key.Replace("{{ModId}}", MOD_ID, global::System.StringComparison.OrdinalIgnoreCase)] = Interpolate(value);
+					}
+				}
 				break;
 
 			case global::Newtonsoft.Json.Linq.JTokenType.String:
@@ -186,14 +193,11 @@ public static partial class AssetHelper
 
 	public static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect(string file)
 	{
-		var asm = global::System.Reflection.Assembly.GetExecutingAssembly();
-		var asmName = asm.GetName().Name;
-
 		using global::System.IO.Stream stream =
 #if DEBUG
 		global::System.IO.File.OpenRead(global::System.IO.Path.Join(Helper.DirectoryPath, file));
 #else
-		asm.GetManifestResourceStream(asmName + '.' + file.Replace('/', '.').Replace('\\', '.'))!;
+		asm.GetManifestResourceStream(<#= Root #> + '.' + file.Replace('/', '.').Replace('\\', '.'))!;
 #endif
 
 		using var reader = new global::System.IO.BinaryReader(stream);

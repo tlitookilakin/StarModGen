@@ -59,8 +59,8 @@ namespace StarModGen.Assets
                     "tains(ext))\r\n\t\t\treturn;\r\n\r\n\t\tvar target = global::System.IO.Path.Join(FolderPath" +
                     ", local);\r\n\t\tglobal::System.IO.Directory.CreateDirectory(global::System.IO.Path." +
                     "GetDirectoryName(target) ?? \"\");\r\n\t\tglobal::StardewValley.DelayedAction.function" +
-                    "AfterDelay(() =>\r\n\t{\r\n\t\tglobal::System.IO.File.Copy(file, target, true);\r\n\t\tFile" +
-                    "Changed?.Invoke(e, new(local, target));\r\n\t}, 1);\r\n\t}\r\n#endif\r\n}\r\n");
+                    "AfterDelay(() =>\r\n\t{\r\n\t\tglobal::System.IO.File.Copy(e.FullPath, target, true);\r\n" +
+                    "\t\tFileChanged?.Invoke(e, new(local, target));\r\n\t}, 1);\r\n\t}\r\n#endif\r\n}\r\n");
             return this.GenerationEnvironment.ToString();
         }
     }

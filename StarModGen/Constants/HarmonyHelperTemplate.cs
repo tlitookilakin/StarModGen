@@ -108,32 +108,32 @@ namespace StarModGen.Constants
                     "m = targetType.GetProperty(name, AnyDeclared | global::System.Reflection.Binding" +
                     "Flags.Static | global::System.Reflection.BindingFlags.Instance);\r\n\t\tglobal::Syst" +
                     "em.Reflection.PropertyInfo[] targs = m is null || (!getter && !m.CanWrite) || (g" +
-                    "etter && !m.CanRead)) ? [] : [m];\r\n\r\n\t\ttargets = new global::System.Reflection.M" +
-                    "ethodInfo[targs.Length];\r\n\t\tfor (int i = 0; i < targs.Length; i++)\r\n\t\t\ttargets[i" +
-                    "] = getter ? targs[i].GetMethod! : targs[i].SetMethod!;\r\n\r\n\t\tif (targets.Length " +
-                    "is 0)\r\n\t\t\tmonitor.Log($\"No property with name \'{name}\' is declared by type \'{tar" +
-                    "get}\'.\", global::StardewModdingAPI.LogLevel.Error);\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tpr" +
-                    "ivate HarmonyHelper PatchImpl(global::HarmonyLib.HarmonyMethod use, int type)\r\n\t" +
-                    "{\r\n\t\tglobal::HarmonyLib.HarmonyMethod?[] applies = new global::HarmonyLib.Harmon" +
-                    "yMethod?[4];\r\n\t\tapplies[type] = use;\r\n\r\n\t\tif (targetType is null)\r\n\t\t\tthrow new " +
-                    "global::System.InvalidOperationException(\"Target type must be specified before p" +
-                    "atching.\");\r\n\r\n\t\tfor (int i = 0; i < targets.Length; i++)\r\n\t\t{\r\n\t\t\ttry\r\n\t\t\t{\r\n\t\t" +
-                    "\t\tharmony.Patch(targets[i], applies[0], applies[1], applies[2], applies[3]);\r\n\t\t" +
-                    "\t}\r\n\t\t\tcatch (global::System.Exception e)\r\n\t\t\t{\r\n\t\t\t\tmonitor.Log($\"Failed to app" +
-                    "ly {patchTypeNames[type]} \'{use.method}\' to \'{targets[i]}\'. More information in " +
-                    "the log!\", global::StardewModdingAPI.LogLevel.Error);\r\n\t\t\t\tmonitor.Log($\"Patcher" +
-                    " error: {e}\", global::StardewModdingAPI.LogLevel.Trace);\r\n\t\t\t\tif (type is 2)\r\n\t\t" +
-                    "\t\t\tQueueMissedPatch(targets[i]);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate vo" +
-                    "id QueueMissedPatch(global::System.Reflection.MethodInfo m)\r\n\t{\r\n\t\tmissedPatchTa" +
-                    "rgets.Enqueue(m);\r\n\t\tif (!loggingDebounce)\r\n\t\t{\r\n\t\t\tglobal::StardewValley.Delaye" +
-                    "dAction.functionAfterDelay(LogMissedPatches, 1);\r\n\t\t\tloggingDebounce = true;\r\n\t\t" +
-                    "}\r\n\t}\r\n\r\n\tprivate void LogMissedPatches()\r\n\t{\r\n\t\tloggingDebounce = false;\r\n\t\twhi" +
-                    "le (missedPatchTargets.TryDequeue(out var missed))\r\n\t\t{\r\n\t\t\tvar patches = global" +
-                    "::HarmonyLib.Harmony.GetPatchInfo(missed).Transpilers\r\n\t\t\t\t.Where(p => p.owner !" +
-                    "= MOD_ID)\r\n\t\t\t\t.GroupBy(p => p.owner)\r\n\t\t\t\t.Select(g => $\"[\'{g.Key}\': {string.Jo" +
-                    "in(\", \", g)}]\");\r\n\r\n\t\t\tmonitor.Log($\"Transpiler for {missed.FullDescription()} f" +
-                    "ailed. Possible patch conflicts:\\n\\t{string.Join(\"\\n\\t\", patches)}\", global::Sta" +
-                    "rdewModdingAPI.LogLevel.Trace);\r\n\t\t}\r\n\t}\r\n}\r\n\r\n");
+                    "etter && !m.CanRead) ? [] : [m];\r\n\r\n\t\ttargets = new global::System.Reflection.Me" +
+                    "thodInfo[targs.Length];\r\n\t\tfor (int i = 0; i < targs.Length; i++)\r\n\t\t\ttargets[i]" +
+                    " = getter ? targs[i].GetMethod! : targs[i].SetMethod!;\r\n\r\n\t\tif (targets.Length i" +
+                    "s 0)\r\n\t\t\tmonitor.Log($\"No property with name \'{name}\' is declared by type \'{targ" +
+                    "et}\'.\", global::StardewModdingAPI.LogLevel.Error);\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tpri" +
+                    "vate HarmonyHelper PatchImpl(global::HarmonyLib.HarmonyMethod use, int type)\r\n\t{" +
+                    "\r\n\t\tglobal::HarmonyLib.HarmonyMethod?[] applies = new global::HarmonyLib.Harmony" +
+                    "Method?[4];\r\n\t\tapplies[type] = use;\r\n\r\n\t\tif (targetType is null)\r\n\t\t\tthrow new g" +
+                    "lobal::System.InvalidOperationException(\"Target type must be specified before pa" +
+                    "tching.\");\r\n\r\n\t\tfor (int i = 0; i < targets.Length; i++)\r\n\t\t{\r\n\t\t\ttry\r\n\t\t\t{\r\n\t\t\t" +
+                    "\tharmony.Patch(targets[i], applies[0], applies[1], applies[2], applies[3]);\r\n\t\t\t" +
+                    "}\r\n\t\t\tcatch (global::System.Exception e)\r\n\t\t\t{\r\n\t\t\t\tmonitor.Log($\"Failed to appl" +
+                    "y {patchTypeNames[type]} \'{use.method}\' to \'{targets[i]}\'. More information in t" +
+                    "he log!\", global::StardewModdingAPI.LogLevel.Error);\r\n\t\t\t\tmonitor.Log($\"Patcher " +
+                    "error: {e}\", global::StardewModdingAPI.LogLevel.Trace);\r\n\t\t\t\tif (type is 2)\r\n\t\t\t" +
+                    "\t\tQueueMissedPatch(targets[i]);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn this;\r\n\t}\r\n\r\n\tprivate voi" +
+                    "d QueueMissedPatch(global::System.Reflection.MethodInfo m)\r\n\t{\r\n\t\tmissedPatchTar" +
+                    "gets.Enqueue(m);\r\n\t\tif (!loggingDebounce)\r\n\t\t{\r\n\t\t\tglobal::StardewValley.Delayed" +
+                    "Action.functionAfterDelay(LogMissedPatches, 1);\r\n\t\t\tloggingDebounce = true;\r\n\t\t}" +
+                    "\r\n\t}\r\n\r\n\tprivate void LogMissedPatches()\r\n\t{\r\n\t\tloggingDebounce = false;\r\n\t\twhil" +
+                    "e (missedPatchTargets.TryDequeue(out var missed))\r\n\t\t{\r\n\t\t\tvar patches = global:" +
+                    ":HarmonyLib.Harmony.GetPatchInfo(missed).Transpilers\r\n\t\t\t\t.Where(p => p.owner !=" +
+                    " MOD_ID)\r\n\t\t\t\t.GroupBy(p => p.owner)\r\n\t\t\t\t.Select(g => $\"[\'{g.Key}\': {string.Joi" +
+                    "n(\", \", g)}]\");\r\n\r\n\t\t\tmonitor.Log($\"Transpiler for {missed.FullDescription()} fa" +
+                    "iled. Possible patch conflicts:\\n\\t{string.Join(\"\\n\\t\", patches)}\", global::Star" +
+                    "dewModdingAPI.LogLevel.Trace);\r\n\t\t}\r\n\t}\r\n}\r\n\r\n");
             return this.GenerationEnvironment.ToString();
         }
     }

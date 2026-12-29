@@ -146,7 +146,7 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 			throw new global::System.InvalidOperationException("Must specify target type.");
 
 		var m = targetType.GetProperty(name, AnyDeclared | global::System.Reflection.BindingFlags.Static | global::System.Reflection.BindingFlags.Instance);
-		global::System.Reflection.PropertyInfo[] targs = m is null || (!getter && !m.CanWrite) || (getter && !m.CanRead)) ? [] : [m];
+		global::System.Reflection.PropertyInfo[] targs = m is null || (!getter && !m.CanWrite) || (getter && !m.CanRead) ? [] : [m];
 
 		targets = new global::System.Reflection.MethodInfo[targs.Length];
 		for (int i = 0; i < targs.Length; i++)

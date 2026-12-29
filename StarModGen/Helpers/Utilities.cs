@@ -106,9 +106,9 @@ internal static class Utilities
 
 	public static bool IsCallable(this IMethodSymbol method)
 	{
-		return 
+		return
 			method.IsStatic && method.MethodKind is MethodKind.Ordinary && !method.IsGenericMethod && 
-			method.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal;
+			method.IsAccessible() && method.ContainingType.IsAccessible();
 	}
 
 	public static string AsCall(this IMethodSymbol method)
@@ -123,4 +123,7 @@ internal static class Utilities
 				return true;
 		return false;
 	}
+
+	public static bool IsAccessible(this ISymbol symbol)
+		=> symbol.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Internal);
 }
