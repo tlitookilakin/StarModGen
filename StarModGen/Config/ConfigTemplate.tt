@@ -68,7 +68,7 @@ partial class <#= Type.Name #>
 			<# foreach (var page in Pages) 
 			{ if (page.Key != null) 
 			{ 
-			#>gmcm.AddPageLink(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"), () => i18n.Get("config.page" + <#= page.Key #> + ".desc"));
+			#>gmcm.AddPageLink(Manifest, <#= page.Key #>, () => i18n.Get("config.page." + <#= page.Key #> + ".name"), () => i18n.Get("config.page." + <#= page.Key #> + ".desc"));
 			<# }} #>
 
 			Registered(gmcm, Manifest, Helper);

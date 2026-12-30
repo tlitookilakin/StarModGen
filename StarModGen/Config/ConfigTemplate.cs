@@ -146,7 +146,7 @@ namespace StarModGen.Config
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(", () => i18n.Get(\"config.page.\" + ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
-            this.Write(" + \".name\"), () => i18n.Get(\"config.page\" + ");
+            this.Write(" + \".name\"), () => i18n.Get(\"config.page.\" + ");
             this.Write(this.ToStringHelper.ToStringWithCulture(page.Key));
             this.Write(" + \".desc\"));\r\n\t\t\t");
  }} 
