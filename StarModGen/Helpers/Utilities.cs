@@ -125,5 +125,5 @@ internal static class Utilities
 	}
 
 	public static bool IsAccessible(this ISymbol symbol)
-		=> symbol.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Internal);
+		=> symbol.DeclaredAccessibility is (Accessibility.Public or Accessibility.Internal);
 }
