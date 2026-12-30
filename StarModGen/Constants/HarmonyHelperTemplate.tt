@@ -60,7 +60,7 @@ public class HarmonyHelper(global::HarmonyLib.Harmony harmony, global::StardewMo
 
 	///<summary>Begins patching a property of the given name on the given type.</summary>
 	public HarmonyHelper WithProperty(global::System.Type t, string name, bool getter)
-		=> WithPropertyImpl(name, false, getter, t);
+		=> WithPropertyImpl(name, getter, t);
 
 	///<summary>Begins patching a property of the given name on the given type.</summary>
 	public HarmonyHelper WithProperty<T>(string name, bool getter)
