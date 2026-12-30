@@ -184,61 +184,46 @@ namespace ");
                     "d after the form is reset to its default values (i.e. after the <c>reset</c> cal" +
                     "lback passed to <see cref=\"Register\"/>).</param>\r\n    /// <param name=\"beforeMen" +
                     "uClosed\">A callback raised just before the menu containing this option is closed" +
-                    ".</param>\r\n    /// <param name=\"snapRegionsOverride\">Override the snap regions o" +
-                    "f your widget, enabling snappy gamepad movement for it. The returned clickable c" +
-                    "omponents\'s ID and neighbor IDs (if set to ClickableComponent.SNAP_AUTOMATIC) ma" +
-                    "y be modified by GMCM as needed.</param>\r\n    /// <param name=\"snapRegionsNeedRe" +
-                    "freshing\">Return true if either the list provided from the previous call of <par" +
-                    "amref name=\"snapRegionsOverride\"/> or the result of <paramref name=\"usingGamepad" +
-                    "Movement\"/> has changed, and false otherwise.</param>\r\n    /// <param name=\"usin" +
-                    "gGamepadMovement\">\r\n    ///     <para>Allows keeping gamepad input from moving t" +
-                    "o other widgets.</para>\r\n    ///     <para>If <c>null</c> is returned (or this c" +
-                    "allback is not supplied), the gamepad can move to other widgets like normal.</pa" +
-                    "ra>\r\n    ///     <para>If <c>true</c> is returned, only your elements will be ac" +
-                    "cessible (similar to an active dropdown box).</para>\r\n    ///     <para>If <c>fa" +
-                    "lse</c> is returned, snappy movement will be disabled (similar to an active slid" +
-                    "er).</para>\r\n    /// </param>\r\n    /// <param name=\"height\">The pixel height to " +
-                    "allocate for the option in the form, or <c>null</c> for a standard input-sized o" +
-                    "ption. This is called and cached each time the form is opened.</param>\r\n    /// " +
-                    "<param name=\"fieldId\">The unique field ID for use with <see cref=\"OnFieldChanged" +
-                    "\"/>, or <c>null</c> to auto-generate a randomized ID.</param>\r\n    /// <remarks>" +
-                    "The custom logic represented by the callback parameters is responsible for manag" +
-                    "ing its own state if needed. For example, you can store state in a static field " +
-                    "or use closures to use a state variable.</remarks>\r\n    void AddComplexOptionWit" +
-                    "hGamepadSupport(IManifest mod, Func<string> name, Action<SpriteBatch, Vector2> d" +
-                    "raw, Func<string> tooltip = null,\r\n        Action beforeMenuOpened = null, Actio" +
-                    "n beforeSave = null, Action afterSave = null, Action beforeReset = null, Action " +
-                    "afterReset = null, Action beforeMenuClosed = null,\r\n        Func<IEnumerable<Cli" +
-                    "ckableComponent>> snapRegionsOverride = null, Func<bool> snapRegionsNeedRefreshi" +
-                    "ng = null, Func<bool?> usingGamepadMovement = null,\r\n        Func<int> height = " +
-                    "null, string fieldId = null);\r\n\r\n    /// <summary>Set whether the options regist" +
-                    "ered after this point can only be edited from the title screen.</summary>\r\n    /" +
-                    "// <param name=\"mod\">The mod\'s manifest.</param>\r\n    /// <param name=\"titleScre" +
-                    "enOnly\">Whether the options can only be edited from the title screen.</param>\r\n " +
-                    "   /// <remarks>This lets you have different values per-field. Most mods should " +
-                    "just set it once in <see cref=\"Register\"/>.</remarks>\r\n    void SetTitleScreenOn" +
-                    "lyForNextOptions(IManifest mod, bool titleScreenOnly);\r\n\r\n    /// <summary>Regis" +
-                    "ter a method to notify when any option registered by this mod is edited through " +
-                    "the config UI.</summary>\r\n    /// <param name=\"mod\">The mod\'s manifest.</param>\r" +
-                    "\n    /// <param name=\"onChange\">The method to call with the option\'s unique fiel" +
-                    "d ID and new value.</param>\r\n    /// <remarks>Options use a randomized ID by def" +
-                    "ault; you\'ll likely want to specify the <c>fieldId</c> argument when adding opti" +
-                    "ons if you use this.</remarks>\r\n    void OnFieldChanged(IManifest mod, Action<st" +
-                    "ring, object> onChange);\r\n\r\n    /// <summary>Open the config UI for a specific m" +
-                    "od.</summary>\r\n    /// <param name=\"mod\">The mod\'s manifest.</param>\r\n    void O" +
-                    "penModMenu(IManifest mod);\r\n\r\n    /// <summary>Open the config UI for a specific" +
-                    " mod, as a child menu if there is an existing menu.</summary>\r\n    /// <param na" +
-                    "me=\"mod\">The mod\'s manifest.</param>\r\n    void OpenModMenuAsChildMenu(IManifest " +
-                    "mod);\r\n\r\n    /// <summary>Get the currently-displayed mod config menu, if any.</" +
-                    "summary>\r\n    /// <param name=\"mod\">The manifest of the mod whose config menu is" +
-                    " being shown, or <c>null</c> if not applicable.</param>\r\n    /// <param name=\"pa" +
-                    "ge\">The page ID being shown for the current config menu, or <c>null</c> if not a" +
-                    "pplicable. This may be <c>null</c> even if a mod config menu is shown (e.g. beca" +
-                    "use the mod doesn\'t have pages).</param>\r\n    /// <returns>Returns whether a mod" +
-                    " config menu is being shown.</returns>\r\n    bool TryGetCurrentMenu(out IManifest" +
-                    " mod, out string page);\r\n\r\n    /// <summary>Remove a mod from the config UI and " +
-                    "delete all its options and pages.</summary>\r\n    /// <param name=\"mod\">The mod\'s" +
-                    " manifest.</param>\r\n    void Unregister(IManifest mod);\r\n}");
+                    ".</param>\r\n    /// <param name=\"height\">The pixel height to allocate for the opt" +
+                    "ion in the form, or <c>null</c> for a standard input-sized option. This is calle" +
+                    "d and cached each time the form is opened.</param>\r\n    /// <param name=\"fieldId" +
+                    "\">The unique field ID for use with <see cref=\"OnFieldChanged\"/>, or <c>null</c> " +
+                    "to auto-generate a randomized ID.</param>\r\n    /// <remarks>The custom logic rep" +
+                    "resented by the callback parameters is responsible for managing its own state if" +
+                    " needed. For example, you can store state in a static field or use closures to u" +
+                    "se a state variable.</remarks>\r\n    void AddComplexOption(IManifest mod, Func<st" +
+                    "ring> name, Action<SpriteBatch, Vector2> draw, Func<string> tooltip = null,\r\n   " +
+                    "     Action beforeMenuOpened = null, Action beforeSave = null, Action afterSave " +
+                    "= null, Action beforeReset = null, Action afterReset = null, Action beforeMenuCl" +
+                    "osed = null,\r\n        Func<int> height = null, string fieldId = null);\r\n\r\n    //" +
+                    "/ <summary>Set whether the options registered after this point can only be edite" +
+                    "d from the title screen.</summary>\r\n    /// <param name=\"mod\">The mod\'s manifest" +
+                    ".</param>\r\n    /// <param name=\"titleScreenOnly\">Whether the options can only be" +
+                    " edited from the title screen.</param>\r\n    /// <remarks>This lets you have diff" +
+                    "erent values per-field. Most mods should just set it once in <see cref=\"Register" +
+                    "\"/>.</remarks>\r\n    void SetTitleScreenOnlyForNextOptions(IManifest mod, bool ti" +
+                    "tleScreenOnly);\r\n\r\n    /// <summary>Register a method to notify when any option " +
+                    "registered by this mod is edited through the config UI.</summary>\r\n    /// <para" +
+                    "m name=\"mod\">The mod\'s manifest.</param>\r\n    /// <param name=\"onChange\">The met" +
+                    "hod to call with the option\'s unique field ID and new value.</param>\r\n    /// <r" +
+                    "emarks>Options use a randomized ID by default; you\'ll likely want to specify the" +
+                    " <c>fieldId</c> argument when adding options if you use this.</remarks>\r\n    voi" +
+                    "d OnFieldChanged(IManifest mod, Action<string, object> onChange);\r\n\r\n    /// <su" +
+                    "mmary>Open the config UI for a specific mod.</summary>\r\n    /// <param name=\"mod" +
+                    "\">The mod\'s manifest.</param>\r\n    void OpenModMenu(IManifest mod);\r\n\r\n    /// <" +
+                    "summary>Open the config UI for a specific mod, as a child menu if there is an ex" +
+                    "isting menu.</summary>\r\n    /// <param name=\"mod\">The mod\'s manifest.</param>\r\n " +
+                    "   void OpenModMenuAsChildMenu(IManifest mod);\r\n\r\n    /// <summary>Get the curre" +
+                    "ntly-displayed mod config menu, if any.</summary>\r\n    /// <param name=\"mod\">The" +
+                    " manifest of the mod whose config menu is being shown, or <c>null</c> if not app" +
+                    "licable.</param>\r\n    /// <param name=\"page\">The page ID being shown for the cur" +
+                    "rent config menu, or <c>null</c> if not applicable. This may be <c>null</c> even" +
+                    " if a mod config menu is shown (e.g. because the mod doesn\'t have pages).</param" +
+                    ">\r\n    /// <returns>Returns whether a mod config menu is being shown.</returns>\r" +
+                    "\n    bool TryGetCurrentMenu(out IManifest mod, out string page);\r\n\r\n    /// <sum" +
+                    "mary>Remove a mod from the config UI and delete all its options and pages.</summ" +
+                    "ary>\r\n    /// <param name=\"mod\">The mod\'s manifest.</param>\r\n    void Unregister" +
+                    "(IManifest mod);\r\n}");
             return this.GenerationEnvironment.ToString();
         }
     }
