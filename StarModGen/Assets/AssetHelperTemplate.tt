@@ -19,14 +19,16 @@ public static partial class AssetHelper
 	private static readonly global::System.Collections.Generic.Dictionary<global::StardewModdingAPI.IAssetName, Loader> assetLoaders = [];
 	private static readonly global::System.Collections.Generic.Dictionary<string, global::Newtonsoft.Json.Linq.JToken> rawFileCache = [];
 	private static bool inited = false;
+	private static global::StardewModdingAPI.IMonitor Monitor = null!;
 
-	internal static void Init(global::StardewModdingAPI.IModHelper helper, global::StardewModdingAPI.IMonitor Monitor)
+	internal static void Init(global::StardewModdingAPI.IModHelper helper, global::StardewModdingAPI.IMonitor monitor)
 	{
 		if (inited)
 			return;
 
 		inited = true;
 		Helper = helper;
+		Monitor = monitor;
 		helper.Events.Content.AssetRequested += AssetRequested;
 		helper.Events.Content.AssetsInvalidated += AssetInvalidated;
 
@@ -193,15 +195,25 @@ public static partial class AssetHelper
 
 	public static global::Microsoft.Xna.Framework.Graphics.Effect LoadEffect(string file)
 	{
-		using global::System.IO.Stream stream =
-#if DEBUG
-		global::System.IO.File.OpenRead(global::System.IO.Path.Join(Helper.DirectoryPath, file));
-#else
-		asm.GetManifestResourceStream(<#= Root #> + '.' + file.Replace('/', '.').Replace('\\', '.'))!;
-#endif
-
-		using var reader = new global::System.IO.BinaryReader(stream);
-		return new(global::StardewValley.Game1.graphics.GraphicsDevice, reader.ReadBytes((int)stream.Length));
+		try 
+		{
+		#if DEBUG
+			using global::System.IO.Stream stream = global::System.IO.File.OpenRead(global::System.IO.Path.Join(Helper.DirectoryPath, file));
+		#else
+			var name = $"<#= Root #>{file.Replace('/', '.').Replace('\\', '.').TrimStart('.')}";
+			var asm = global::System.Reflection.Assembly.GetExecutingAssembly();
+			using global::System.IO.Stream stream = asm.GetManifestResourceStream(name);
+			if (stream is null)
+				Monitor.Log($"Failed to find embedded file '{name}'. Valid names are:\n {asm.GetManifestResourceNames()}", global::StardewModdingAPI.LogLevel.Error);
+		#endif
+			using var reader = new global::System.IO.BinaryReader(stream);
+			return new(global::StardewValley.Game1.graphics.GraphicsDevice, reader.ReadBytes((int)stream.Length));
+		}
+		catch (global::System.Exception ex)
+		{
+			Monitor.Log($"Effect '{file}' could not be loaded:\n{ex}", global::StardewModdingAPI.LogLevel.Error);
+			return new global::Microsoft.Xna.Framework.Graphics.BasicEffect(global::StardewValley.Game1.graphics.GraphicsDevice);
+		}
 	}
 
 	private interface IValueHolder

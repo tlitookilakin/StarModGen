@@ -42,8 +42,10 @@
 		/>
 	</Target>
 
-	<Target Name="EmbedShaders" BeforeTargets="PrepareResources" DependsOnTargets="CompileShaders"  Condition="'$(Configuration)' != 'Debug'">
-		<EmbeddedResource Include="assets/**/*.mgfx" />
+	<Target Name="EmbedShaders" BeforeTargets="AssignTargetPaths" DependsOnTargets="CompileShaders"  Condition="'$(Configuration)' != 'Debug'">
+		<ItemGroup>
+			<EmbeddedResource Include="assets/**/*.mgfx" />
+		</ItemGroup>
 	</Target>
 
 	<Target Name="CleanShaders" AfterTargets="Clean">
